@@ -732,12 +732,12 @@ html:not(.desk) .catact { margin-top: 6px; }
 .desk .dhead .dh { min-width: 0; }
 .desk .dhead .tools { margin-top: 10px; flex: none; }
 .desk .dhead .search { flex: none; width: 250px; }
-.desk .lt { margin: 14px 0 2px; padding: 0 8px; font-size: 15px; font-style: italic; color: var(--red); }
-.desk .row-fg { width: auto; display: grid; grid-template-columns: 30px minmax(140px, 1fr) minmax(80px, 160px) 44px 116px; column-gap: 16px; align-items: center; padding: 5px 8px; min-height: 50px; }
+.desk .lt { margin: 10px 0 0; padding: 0 8px; font-size: 15px; font-style: italic; color: var(--red); }
+.desk .row-fg { width: auto; display: grid; grid-template-columns: 26px minmax(140px, 1fr) minmax(80px, 160px) 44px 116px; column-gap: 14px; align-items: center; padding: 2px 8px; min-height: 34px; }
 .desk .row-fg .info { display: contents; }
-.desk .row-fg .cover { width: 28px; height: 38px; align-self: center; }
-.desk .row-fg .t { font-size: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.desk .row-fg .a { font-size: 16px; font-style: italic; color: var(--gray); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.desk .row-fg .cover { width: 22px; height: 29px; min-height: 0; font-size: 10.5px; border-left-width: 3px; align-self: center; }
+.desk .row-fg .t { font-size: 17px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.desk .row-fg .a { font-size: 15.5px; font-style: italic; color: var(--gray); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .desk .row-fg .m { text-align: right; font-size: 15px; color: var(--gray); justify-content: flex-end; }
 .desk .row-fg .m > span:not(.y), .desk .row-fg .m .rate, .desk .row-fg .m .out-tag { display: none; }
 .desk .row-fg .cover { grid-column: 1; grid-row: 1; }
@@ -753,6 +753,10 @@ html:not(.desk) .catact { margin-top: 6px; }
   #sheet .panel { max-width: 350px; }
   html.sheet-open.desk body { padding-right: 366px; }
 }
+
+.desk .row-fg .st { height: 26px; }
+.desk .row-fg .stsel { padding-top: 2px; padding-bottom: 2px; font-size: 15px; }
+.desk .row-fg .st .sg { width: 17px; height: 17px; margin-top: -8.5px; }
 </style>
 
 <div class="wrap" id="app"></div>
