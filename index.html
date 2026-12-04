@@ -530,6 +530,10 @@ h2 { font-size: 26px; line-height: 1.15; }
       history.replaceState(null, '', location.pathname + location.search);
     }
   } catch (e) {}
+  /* Conexión incluida: la app abre sin pedir nada en cualquier dispositivo (sin clave). */
+  var URL_API = 'https://script.google.com/macros/s/AKfycbzBvv8Wu2cRUGdzrqHyCQS-P4itbhvsIaBZWGZBk8LC265EagCK1X2ZSnFErHMHfjoE/exec';
+  if (!conf.url) conf = { url: URL_API, key: '' };
+  if (conf.url === URL_API) conf.key = conf.key || '';
 
   function escA(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   var askShown = false;
@@ -552,7 +556,7 @@ h2 { font-size: 26px; line-height: 1.15; }
   }
 
   function call(fn, args) {
-    if (!conf.url || !conf.key) { askConn(); return Promise.reject(new Error('Falta conectar con la hoja.')); }
+    if (!conf.url) { askConn(); return Promise.reject(new Error('Falta conectar con la hoja.')); }
     return fetch(conf.url, {
       method: 'POST', redirect: 'follow',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -581,7 +585,7 @@ h2 { font-size: 26px; line-height: 1.15; }
     return b;
   }
   window.google = { script: { run: builder(null, null) } };
-  if (!conf.url || !conf.key) askConn();
+  if (!conf.url) askConn();
 })();
 </script>
 <script>
