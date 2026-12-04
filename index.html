@@ -639,6 +639,13 @@ h2 { font-size: 26px; line-height: 1.15; }
 :root[data-theme="dark"] .tbar button { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), 0 4px 18px rgba(0, 0, 0, .35); }
 .tbar button:active { transform: scale(.92); background: color-mix(in srgb, var(--ink) 14%, transparent); }
 .tbar button svg { width: 21px; height: 21px; stroke-width: 2; }
+
+#ptr { position: fixed; left: 50%; top: calc(8px + env(safe-area-inset-top, 0px)); z-index: 30; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; opacity: 0; pointer-events: none; transform: translate(-50%, 0); color: var(--gray); background: color-mix(in srgb, var(--paper) 70%, transparent); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); border: 1px solid color-mix(in srgb, var(--ink) 11%, transparent); box-shadow: 0 4px 16px rgba(26, 32, 48, .16); }
+#ptr svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#ptr.ready { color: var(--blue); }
+#ptr.spin svg { animation: ptrspin .8s linear infinite; }
+@keyframes ptrspin { to { transform: rotate(360deg); } }
+@media (hover: hover) and (pointer: fine) { #ptr { display: none; } }
 </style>
 
 <div class="wrap" id="app"></div>
@@ -1708,6 +1715,35 @@ h2 { font-size: 26px; line-height: 1.15; }
   state.quoteIdx = hourQuote(); paintQuote(false);
   quoteTimer = setInterval(nextQuote, 60000);
 })();
+
+  /* Tirar hacia abajo para recargar la app (como Ctrl+F5) */
+  (function () {
+    var ind = document.createElement('div'); ind.id = 'ptr'; ind.setAttribute('aria-hidden', 'true');
+    ind.innerHTML = '<svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg>';
+    document.body.appendChild(ind);
+    var y0 = null, dy = 0, TH = 84;
+    function blocked() { return state.draft || state.dlg || document.documentElement.classList.contains('sheet-open') || document.getElementById('sheet') || document.querySelector('.tmenu.open'); }
+    function paint(d) { ind.style.opacity = d > 8 ? Math.min(1, d / TH) : 0; ind.style.transform = 'translate(-50%,' + Math.min(d * .6, 70) + 'px) rotate(' + (d * 3) + 'deg)'; ind.classList.toggle('ready', d >= TH); }
+    window.addEventListener('touchstart', function (e) {
+      y0 = (e.touches.length === 1 && (window.scrollY || document.documentElement.scrollTop) <= 0 && !blocked()) ? e.touches[0].clientY : null; dy = 0;
+    }, { passive: true });
+    window.addEventListener('touchmove', function (e) {
+      if (y0 === null) return;
+      if ((window.scrollY || document.documentElement.scrollTop) > 0) { y0 = null; paint(0); return; }
+      dy = Math.max(0, e.touches[0].clientY - y0); paint(dy);
+    }, { passive: true });
+    function end() {
+      if (y0 === null) return;
+      var go = dy >= TH; y0 = null;
+      if (go) {
+        ind.classList.add('spin'); ind.style.opacity = 1; ind.style.transform = 'translate(-50%,50px)';
+        try { localStorage.removeItem('biblioteca.datos'); } catch (_) {}
+        setTimeout(function () { location.replace(location.pathname + '?r=' + Date.now()); }, 250);
+      } else paint(0);
+    }
+    window.addEventListener('touchend', end, { passive: true });
+    window.addEventListener('touchcancel', function () { y0 = null; paint(0); }, { passive: true });
+  })();
 </script>
 
 </body></html>
