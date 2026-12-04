@@ -512,6 +512,52 @@ h2 { font-size: 26px; line-height: 1.15; }
 /* Botones junto a un cuadro de texto: mismo borde que el cuadro (más cuadrado y fino) */
 .tools .btn, .qadd .btn { border-radius: 3px; border-width: 1.5px; border-color: color-mix(in srgb, var(--line2) 80%, var(--gray)); }
 .tools .btn:hover, .qadd .btn:hover { border-color: var(--blue); }
+
+/* Hoja de libro: más limpia (tarjetas, estado segmentado, interruptor) */
+.panel { padding-top: 8px; padding-bottom: 0; border-radius: 26px 26px 0 0; border: 0; box-shadow: 0 -12px 40px rgba(0, 0, 0, .18); }
+@media (min-width: 640px) { .panel { border-radius: 26px; } }
+.grab { width: 38px; height: 5px; border-radius: 3px; background: color-mix(in srgb, var(--ink) 18%, transparent); margin: 2px auto 10px; }
+.ph { margin-bottom: 4px; }
+.ph .titled { margin: 0; font-size: 30px; font-style: italic; }
+.ph .icon-btn { border-radius: 50%; background: color-mix(in srgb, var(--ink) 7%, transparent); color: var(--ink); }
+.lookup { margin-top: 12px; }
+.lookup > label { display: none; }
+.qadd { align-items: stretch; gap: 8px; }
+.qadd input { border: 0; background: color-mix(in srgb, var(--ink) 6%, transparent); border-radius: 999px; padding: 0 16px; height: 44px; }
+.qadd input:focus { box-shadow: 0 0 0 2px color-mix(in srgb, var(--blue) 55%, transparent); }
+.qadd .btn { border: 0; background: var(--blue); color: var(--paper); min-height: 44px; padding: 0 20px; }
+.head { margin-top: 18px; gap: 16px; align-items: stretch; }
+.head .cover { width: 76px; height: 110px; font-size: 30px; border-radius: 3px 8px 8px 3px; box-shadow: 0 6px 18px rgba(26, 32, 48, .18); }
+.head .cover-wrap { align-items: center; gap: 8px; }
+.head .link { font-variant-caps: normal; letter-spacing: 0; font-size: 15px; }
+.head .fields { gap: 10px; justify-content: center; }
+.f.soft { background: color-mix(in srgb, var(--ink) 6%, transparent); border-radius: 14px; padding: 8px 14px 6px; gap: 0; }
+.f.soft > label { font-variant-caps: normal; letter-spacing: 0; font-size: 13.5px; font-style: italic; }
+.f.soft input, .f.soft textarea { border: 0; padding: 1px 0 3px; font-size: 19px; }
+.f.soft textarea { min-height: 110px; padding: 4px 0; }
+.f.soft:focus-within { box-shadow: 0 0 0 2px color-mix(in srgb, var(--blue) 55%, transparent); }
+.f.soft.notes { margin-top: 14px; }
+.card { margin-top: 14px; background: color-mix(in srgb, var(--ink) 6%, transparent); border-radius: 16px; padding: 2px 16px; }
+.crow { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 50px; }
+.crow + .crow { border-top: 1px solid color-mix(in srgb, var(--ink) 9%, transparent); }
+.crow > label, .crow > .cl { flex: none; color: var(--ink); font-size: 18px; font-variant-caps: normal; letter-spacing: 0; }
+.crow select, .crow input { flex: 1; min-width: 0; width: auto; text-align: right; text-align-last: right; border: 0; background-color: transparent; color: var(--gray); font: inherit; font-size: 18px; padding: 0 22px 0 0; outline: none; height: 44px; -webkit-appearance: none; appearance: none; }
+.crow input { padding-right: 0; }
+.crow select { background-image: linear-gradient(45deg, transparent 50%, var(--gray) 50%), linear-gradient(135deg, var(--gray) 50%, transparent 50%); background-position: calc(100% - 9px) 55%, calc(100% - 4px) 55%; background-size: 5px 5px, 5px 5px; background-repeat: no-repeat; }
+.crow select:disabled { opacity: .5; }
+.crow .dots button { padding: 12px 6px; }
+.seg { margin-top: 14px; display: flex; gap: 2px; padding: 3px; border-radius: 14px; background: color-mix(in srgb, var(--ink) 6%, transparent); overflow-x: auto; scrollbar-width: none; }
+.seg::-webkit-scrollbar { display: none; }
+.seg button { flex: 1 0 auto; padding: 9px 12px 8px; border-radius: 11px; color: var(--gray); font-size: 17px; white-space: nowrap; }
+.seg button[aria-pressed="true"] { background: var(--paper); color: var(--ink); box-shadow: 0 1px 6px rgba(26, 32, 48, .16); }
+:root[data-theme="dark"] .seg button[aria-pressed="true"] { background: color-mix(in srgb, var(--ink) 16%, var(--paper)); }
+.switch { position: relative; width: 52px; height: 32px; border-radius: 999px; background: color-mix(in srgb, var(--ink) 20%, transparent); transition: background .2s; flex: none; }
+.switch i { position: absolute; top: 3px; left: 3px; width: 26px; height: 26px; border-radius: 50%; background: #fff; box-shadow: 0 2px 5px rgba(0, 0, 0, .25); transition: transform .2s; }
+.switch[aria-checked="true"] { background: var(--blue); }
+.switch[aria-checked="true"] i { transform: translateX(20px); }
+.actions { border-top: 0; margin-top: 18px; padding-top: 10px; gap: 10px; }
+.actions .btn { border-radius: 999px; min-height: 46px; padding: 0 22px; }
+.actions .btn.solid { flex: 1; max-width: 220px; }
 </style>
 
 <div class="wrap" id="app"></div>
@@ -1292,25 +1338,28 @@ h2 { font-size: 26px; line-height: 1.15; }
     if (!o) { o = document.createElement('div'); o.id = 'sheet'; o.className = 'overlay'; layer.appendChild(o); }
     var cov = d.cover ? '<img src="' + esc(d.cover) + '" alt="" referrerpolicy="no-referrer">' : esc(initials(d.author, d.title, '·'));
     o.innerHTML = '<div class="panel" role="dialog" aria-modal="true" aria-label="' + (d.id ? 'Editar libro' : 'Nuevo libro') + '">' +
-      '<div class="ph"><span class="lab sc">' + (d.id ? 'Datos y notas' : 'Nuevo libro') + '</span><button class="icon-btn" data-act="close" aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>' +
-      '<h2 class="titled">' + (d.id ? 'Editar libro' : 'Añadir libro') + '</h2>' + lookupHTML(d) +
+      '<div class="grab" aria-hidden="true"></div>' +
+      '<div class="ph"><h2 class="titled">' + (d.id ? 'Editar libro' : 'Añadir libro') + '</h2><button class="icon-btn" data-act="close" aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>' + lookupHTML(d) +
       '<div class="head"><div class="cover-wrap"><div class="cover" data-ini="' + esc(initials(d.author, d.title, '·')) + '">' + cov + '</div>' +
-      '<button class="link" data-act="cover-pick">' + (d.cover ? 'Cambiar' : 'Portada') + '</button>' + (d.cover ? '<button class="link g" data-act="cover-clear">Quitar</button>' : '') +
+      '<button class="link" data-act="cover-pick">' + (d.cover ? 'Cambiar' : 'Añadir portada') + '</button>' + (d.cover ? '<button class="link g" data-act="cover-clear">Quitar</button>' : '') +
       '<input type="file" id="cover-file" accept="image/*" class="visually-hidden" tabindex="-1" aria-label="Elegir portada"></div>' +
-      '<div class="fields"><div class="f"><label for="f-title">Título</label><input id="f-title" data-f="title" value="' + esc(d.title) + '" autocomplete="off"></div>' +
-      '<div class="f"><label for="f-author">Autor</label><input id="f-author" data-f="author" value="' + esc(d.author) + '" autocomplete="off"></div></div></div>' +
-      '<div class="grid2"><div class="f"><label for="f-year">Año</label><input id="f-year" data-f="year" inputmode="numeric" value="' + esc(d.year) + '" autocomplete="off"></div>' +
-      '<div class="f"><label for="f-cat">Categoría</label><select id="f-cat" data-f="cat"><option value=""' + (!d.cat ? ' selected' : '') + '>Sin categoría</option>' + catNames().map(function (g) { return '<option value="' + esc(g) + '"' + (d.cat === g ? ' selected' : '') + '>' + esc(g) + '</option>'; }).join('') + '</select></div></div>' +
-      '<div class="f" style="margin-top:14px"><label for="f-sub">Subcategoría</label><select id="f-sub" data-f="sub"' + (subsOf(d.cat).filter(Boolean).length ? '' : ' disabled') + '><option value=""' + (!d.sub ? ' selected' : '') + '>Sin subcategoría</option>' + subsOf(d.cat).filter(Boolean).map(function (g) { return '<option value="' + esc(g) + '"' + (d.sub === g ? ' selected' : '') + '>' + esc(g) + '</option>'; }).join('') + '</select></div>' +
-      '<div class="sec"><span class="lbl">Préstamo</span><div class="pills" style="margin-top:0"><button class="pill sc" data-act="toggle-lent" aria-pressed="' + (!!d.lent) + '">Prestado</button></div>' + (d.lent ? '<div class="grid2 lentf"><div class="f"><label for="f-lentto">¿A quién?</label><input id="f-lentto" data-f="lentTo" value="' + esc(d.lentTo) + '" placeholder="Nombre" autocomplete="off"></div><div class="f"><label for="f-lentsince">Desde</label><input id="f-lentsince" type="date" data-f="lentSince" value="' + esc(d.lentSince) + '"></div></div>' : '') + '<div class="hint">Se combina con cualquier estado. Un libro prestado sale atenuado en su estante.</div></div>' +
-      '<div class="sec"><span class="lbl">Estado</span><div class="pills" style="margin-top:0">' + STATES.map(function (s) {
-        return '<button class="pill sc" data-act="set-status" data-v="' + s + '" aria-pressed="' + (d.status === s) + '">' + cap(s) + '</button>';
-      }).join('') + '</div></div>' +
-      (d.status === 'leído' ? '<div class="f sec"><label for="f-finished">Leído en</label><select id="f-finished" data-f="finished">' + yearOptions(d.finished) + '</select></div>' : '') +
-      '<div class="sec"><span class="lbl">Puntuación</span><div class="dots">' + [1, 2, 3, 4, 5].map(function (n) {
+      '<div class="fields"><div class="f soft"><label for="f-title">Título</label><input id="f-title" data-f="title" value="' + esc(d.title) + '" autocomplete="off"></div>' +
+      '<div class="f soft"><label for="f-author">Autor</label><input id="f-author" data-f="author" value="' + esc(d.author) + '" autocomplete="off"></div></div></div>' +
+      '<div class="card">' +
+      '<div class="crow"><label for="f-cat">Categoría</label><select id="f-cat" data-f="cat"><option value=""' + (!d.cat ? ' selected' : '') + '>Sin categoría</option>' + catNames().map(function (g) { return '<option value="' + esc(g) + '"' + (d.cat === g ? ' selected' : '') + '>' + esc(g) + '</option>'; }).join('') + '</select></div>' +
+      '<div class="crow"><label for="f-sub">Subcategoría</label><select id="f-sub" data-f="sub"' + (subsOf(d.cat).filter(Boolean).length ? '' : ' disabled') + '><option value=""' + (!d.sub ? ' selected' : '') + '>Ninguna</option>' + subsOf(d.cat).filter(Boolean).map(function (g) { return '<option value="' + esc(g) + '"' + (d.sub === g ? ' selected' : '') + '>' + esc(g) + '</option>'; }).join('') + '</select></div>' +
+      '<div class="crow"><label for="f-year">Año</label><input id="f-year" data-f="year" inputmode="numeric" value="' + esc(d.year) + '" placeholder="—" autocomplete="off"></div></div>' +
+      '<div class="seg" role="group" aria-label="Estado">' + STATES.map(function (s) {
+        return '<button class="sc" data-act="set-status" data-v="' + s + '" aria-pressed="' + (d.status === s) + '">' + cap(s) + '</button>';
+      }).join('') + '</div>' +
+      '<div class="card">' +
+      (d.status === 'leído' ? '<div class="crow"><label for="f-finished">Leído en</label><select id="f-finished" data-f="finished">' + yearOptions(d.finished) + '</select></div>' : '') +
+      '<div class="crow"><span class="cl">Puntuación</span><div class="dots">' + [1, 2, 3, 4, 5].map(function (n) {
         return '<button class="' + (d.rating >= n ? 'on' : '') + '" data-act="set-rating" data-v="' + n + '" aria-label="' + n + ' de 5"><i></i></button>';
       }).join('') + (d.rating ? '<button class="clr link g" data-act="set-rating" data-v="0">Quitar</button>' : '') + '</div></div>' +
-      '<div class="f sec"><label for="f-notes">Notas</label><textarea id="f-notes" data-f="notes" placeholder="Lo que quieras recordar de este libro">' + esc(d.notes) + '</textarea></div>' +
+      '<div class="crow"><span class="cl">Prestado</span><button class="switch" data-act="toggle-lent" role="switch" aria-checked="' + (!!d.lent) + '" aria-pressed="' + (!!d.lent) + '" aria-label="Prestado"><i></i></button></div>' +
+      (d.lent ? '<div class="crow"><label for="f-lentto">¿A quién?</label><input id="f-lentto" data-f="lentTo" value="' + esc(d.lentTo) + '" placeholder="Nombre" autocomplete="off"></div><div class="crow"><label for="f-lentsince">Desde</label><input id="f-lentsince" type="date" data-f="lentSince" value="' + esc(d.lentSince) + '"></div>' : '') + '</div>' +
+      '<div class="f soft notes"><label for="f-notes">Notas</label><textarea id="f-notes" data-f="notes" placeholder="Lo que quieras recordar de este libro">' + esc(d.notes) + '</textarea></div>' +
       '<div class="sec"><span class="lbl">Citas</span>' + (d.quotes.length ? '<ul class="ql">' + d.quotes.map(function (q, i) {
         return '<li><span>' + esc(q) + '</span><button data-act="rm-quote" data-i="' + i + '" aria-label="Quitar cita">×</button></li>';
       }).join('') + '</ul>' : '') +
