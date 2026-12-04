@@ -561,24 +561,23 @@ h2 { font-size: 26px; line-height: 1.15; }
 
 
 /* ===== Hoja de libro · estilo iOS ===== */
-.panel.ios { --g1: color-mix(in srgb, var(--ink) 5%, var(--paper)); --g2: var(--paper); --sep: color-mix(in srgb, var(--ink) 14%, transparent); --fill: color-mix(in srgb, var(--ink) 9%, transparent);
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", system-ui, sans-serif; font-size: 17px; background: var(--g1); padding: 6px 16px 0; border-radius: 12px 12px 0 0; letter-spacing: -.01em; }
-:root[data-theme="dark"] .panel.ios { --g1: #000; --g2: #1c1c1e; --sep: rgba(255, 255, 255, .16); --fill: rgba(118, 118, 128, .24); }
+.panel.ios { --g1: var(--paper); --g2: color-mix(in srgb, var(--ink) 6%, var(--paper)); --sep: color-mix(in srgb, var(--ink) 12%, transparent); --fill: color-mix(in srgb, var(--ink) 8%, transparent);
+  font-size: 18px; background: var(--g1); padding: 6px 16px 0; border-radius: 26px 26px 0 0; }
 @media (min-width: 640px) { .panel.ios { border-radius: 14px; } }
-.panel.ios input, .panel.ios select, .panel.ios textarea, .panel.ios button { font-family: inherit; letter-spacing: inherit; }
+.panel.ios input, .panel.ios select, .panel.ios textarea, .panel.ios button { font-family: inherit; }
 .panel.ios .grab { margin: 2px auto 0; }
 .ios .nav { position: sticky; top: 0; z-index: 3; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; margin: 0 -16px; padding: 4px 16px; min-height: 48px; background: color-mix(in srgb, var(--g1) 88%, transparent); -webkit-backdrop-filter: blur(18px) saturate(1.6); backdrop-filter: blur(18px) saturate(1.6); }
-.ios .nav h2 { margin: 0; font: 600 17px/1.2 inherit; font-family: inherit; font-style: normal; color: var(--ink); text-align: center; }
-.ios .nb { font-style: normal; justify-self: start; color: var(--blue); font-size: 17px; padding: 8px 0; min-height: 44px; }
+.ios .nav h2 { margin: 0; font-size: 22px; font-style: italic; font-weight: 400; color: var(--ink); text-align: center; }
+.ios .nb { justify-self: start; color: var(--blue); font-size: 18px; padding: 8px 0; min-height: 44px; }
 .ios .nb.strong { justify-self: end; font-weight: 600; }
-.ios .link { color: var(--blue); font-size: 15px; font-variant-caps: normal; letter-spacing: 0; font-style: normal; }
+.ios .link { color: var(--blue); font-size: 15px; font-variant-caps: normal; letter-spacing: 0; }
 .ios .link.g { color: var(--gray); }
-.ios .card { margin-top: 18px; background: var(--g2); border-radius: 12px; padding: 0; overflow: hidden; }
+.ios .card { margin-top: 16px; background: var(--g2); border-radius: 16px; padding: 0; overflow: hidden; }
 .ios .crow { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; padding: 0 16px; width: 100%; text-align: left; border: 0; }
 .ios .crow + .crow { border-top: 0; }
 .ios .crow + .crow::before { content: ''; position: absolute; top: 0; left: 16px; right: 0; height: 1px; background: var(--sep); transform: scaleY(.5); }
-.ios .crow > label, .ios .crow > .cl { flex: none; font: 400 17px/1.2 inherit; font-family: inherit; font-style: normal; color: var(--ink); }
-.ios .crow select, .ios .crow input { flex: 1; min-width: 0; text-align: right; text-align-last: right; color: var(--gray); font-size: 17px; border: 0; background-color: transparent; padding: 0 20px 0 0; height: 44px; outline: none; border-radius: 0; box-shadow: none; }
+.ios .crow > label, .ios .crow > .cl { flex: none; font-size: 18px; font-variant-caps: normal; letter-spacing: 0; color: var(--ink); }
+.ios .crow select, .ios .crow input { flex: 1; min-width: 0; text-align: right; text-align-last: right; color: var(--gray); font-size: 18px; border: 0; background-color: transparent; padding: 0 20px 0 0; height: 44px; outline: none; border-radius: 0; box-shadow: none; }
 .ios .crow input { padding-right: 0; }
 .ios .crow input[type="date"] { color: var(--ink); }
 .ios .crow select { background-image: none; }
@@ -591,35 +590,36 @@ h2 { font-size: 26px; line-height: 1.15; }
 .ios .crow.tf input, .ios .crow input.lft { text-align: left; text-align-last: left; color: var(--ink); }
 .ios .crow.tf { gap: 10px; }
 .ios .crow.tf { min-height: 48px; }
-.ios .crow.tf > label { width: 52px; color: var(--gray); font-size: 15px; }
+.ios .crow.tf > label { width: 56px; color: var(--gray); font-size: 15px; font-style: italic; }
 .ios .crow input::placeholder, .ios textarea::placeholder { color: color-mix(in srgb, var(--ink) 32%, transparent); }
 .ios .crow input.lft { text-align: left; color: var(--ink); }
 .ios .crow input.err::placeholder { color: var(--red); }
 .ios .crow.qr span { flex: 1; padding: 11px 0; font-size: 16px; line-height: 1.35; }
 .ios .crow.qr button { color: var(--gray); font-size: 22px; padding: 0 4px; }
-.ios .del { justify-content: center; color: var(--red); font-size: 17px; }
-.ios .sh { border: 0; padding: 0; margin: 22px 0 -10px 16px; font-size: 13px; text-transform: uppercase; letter-spacing: .02em; color: var(--gray); font-family: inherit; font-style: normal; }
+.ios .del { justify-content: center; color: var(--red); font-size: 18px; }
+.ios .sh { border: 0; padding: 0; margin: 20px 0 -10px 4px; font-size: 15px; text-transform: none; letter-spacing: 0; color: var(--gray); font-style: italic; }
 .ios .card.notes { padding: 6px 16px; }
-.ios .card.notes textarea { width: 100%; min-height: 96px; border: 0; background: transparent; color: var(--ink); font-size: 17px; line-height: 1.35; resize: none; outline: none; padding: 4px 0; }
+.ios .card.notes textarea { width: 100%; min-height: 96px; border: 0; background: transparent; color: var(--ink); font-size: 18px; font-family: inherit; line-height: 1.35; resize: none; outline: none; padding: 4px 0; }
 .ios .head { display: flex; gap: 14px; align-items: flex-start; margin-top: 16px; }
 .ios .head .cover-wrap { flex: none; width: 82px; white-space: nowrap; display: flex; flex-direction: column; align-items: center; gap: 6px; }
 .ios .head .cover { width: 66px; height: 96px; align-self: auto; min-height: 0; font-size: 26px; border-radius: 3px 7px 7px 3px; border-left-width: 5px; box-shadow: 0 4px 14px rgba(0, 0, 0, .22); }
 .ios .head .card.fields { flex: 1; min-width: 0; margin-top: 0; }
 .ios .lookup { margin-top: 10px; }
 .ios .lookup .qadd { gap: 10px; align-items: center; display: flex; }
-.ios .lookup .qadd input { flex: 1; min-width: 0; height: 36px; border: 0; border-radius: 10px; background: var(--fill) no-repeat 10px center / 16px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23999' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-4-4'/%3E%3C/svg%3E"); padding: 0 12px 0 34px; font-size: 17px; color: var(--ink); box-shadow: none; }
-.ios .lookup .qadd .btn { background: none; border: 0; color: var(--blue); min-height: 36px; padding: 0; font-size: 17px; border-radius: 0; }
+.ios .lookup .qadd input { flex: 1; min-width: 0; height: 38px; border: 0; border-radius: 999px; background: var(--fill) no-repeat 10px center / 16px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23999' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-4-4'/%3E%3C/svg%3E"); padding: 0 14px 0 36px; font-size: 18px; color: var(--ink); box-shadow: none; }
+.ios .lookup .qadd .btn { background: none; border: 0; color: var(--blue); min-height: 38px; padding: 0; font-size: 18px; border-radius: 0; }
 .ios .res { border-top: 0; margin: 10px 0 0; background: var(--g2); border-radius: 12px; padding: 0 16px; }
 .ios .hint { color: var(--gray); font-size: 14px; }
 .ios .dupw { margin-top: 10px; border-radius: 12px; font-size: 15px; }
 .ios .seg { margin-top: 18px; display: flex; gap: 0; padding: 2px; border-radius: 9px; background: var(--fill); overflow: visible; }
-.ios .seg button { flex: 1 1 0; min-width: 0; padding: 0 2px; height: 32px; border-radius: 7px; color: var(--ink); font-size: 13px; font-weight: 500; text-align: center; white-space: nowrap; background: transparent; box-shadow: none; position: relative; }
-.ios .seg button[aria-pressed="true"] { background: #fff; color: #000; font-weight: 600; box-shadow: 0 3px 8px rgba(0, 0, 0, .12), 0 3px 1px rgba(0, 0, 0, .04); }
-:root[data-theme="dark"] .ios .seg button[aria-pressed="true"] { background: #636366; color: #fff; }
+.ios .seg button { flex: 1 1 0; min-width: 0; padding: 0 2px; height: 32px; border-radius: 7px; color: var(--gray); font-size: 15px; font-weight: 400; text-align: center; white-space: nowrap; background: transparent; box-shadow: none; position: relative; }
+.ios .seg button[aria-pressed="true"] { background: var(--paper); color: var(--ink); box-shadow: 0 1px 6px rgba(26, 32, 48, .18); }
+:root[data-theme="dark"] .ios .seg button[aria-pressed="true"] { background: color-mix(in srgb, var(--ink) 16%, var(--paper)); }
 .ios .dots { display: flex; align-items: center; gap: 0; }
 .ios .dots button { padding: 8px 3px; }
-.ios .dots button i { display: block; width: auto; height: auto; border: 0; background: none; font-style: normal; font-size: 26px; line-height: 1; color: color-mix(in srgb, var(--ink) 22%, transparent); }
-.ios .dots button.on i { color: var(--blue); background: none; }
+.ios .dots button { padding: 12px 6px; }
+.ios .dots button i { display: block; width: 15px; height: 15px; border-radius: 50%; border: 1.5px solid color-mix(in srgb, var(--ink) 45%, transparent); background: none; font-size: 0; }
+.ios .dots button.on i { background: var(--blue); border-color: var(--blue); }
 .ios .dots .clr { margin-left: 8px; font-size: 15px; padding: 0; }
 .ios .switch { width: 51px; height: 31px; border-radius: 999px; background: var(--fill); flex: none; padding: 0; }
 .ios .switch i { top: 2px; left: 2px; width: 27px; height: 27px; box-shadow: 0 3px 8px rgba(0, 0, 0, .15), 0 3px 1px rgba(0, 0, 0, .06); }
@@ -628,7 +628,7 @@ h2 { font-size: 26px; line-height: 1.15; }
 .ios .sugg .sg { min-height: 56px; padding: 6px 12px 6px 16px; gap: 12px; justify-content: flex-start; cursor: pointer; }
 .ios .sugg .sg .cover { width: 28px; height: 40px; min-height: 0; font-size: 12px; align-self: auto; flex: none; border-left-width: 3px; }
 .ios .sugg .si { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
-.ios .sugg .st1 { font-size: 16px; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ios .sugg .st1 { font-size: 17px; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ios .sugg .st2 { font-size: 13px; color: var(--gray); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ios .sugg .chev { color: color-mix(in srgb, var(--ink) 30%, transparent); font-size: 24px; line-height: 1; }
 .ios-end { height: calc(28px + env(safe-area-inset-bottom, 0px)); }
