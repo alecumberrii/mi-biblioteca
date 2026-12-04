@@ -559,12 +559,78 @@ h2 { font-size: 26px; line-height: 1.15; }
 .actions .btn { border-radius: 999px; min-height: 46px; padding: 0 22px; }
 .actions .btn.solid { flex: 1; max-width: 220px; }
 
-.seg button { flex: 1 1 0; min-width: 0; padding: 9px 4px 8px; font-size: 15.5px; text-align: center; }
-.head .cover { background: color-mix(in srgb, var(--ink) 7%, transparent); color: var(--gray); }
-.head .cover:not(:has(img)) { font-size: 0; border: 1.5px dashed color-mix(in srgb, var(--ink) 28%, transparent); border-left-width: 1.5px; box-shadow: none; }
-.head .cover:not(:has(img))::after { content: '+'; font-size: 34px; font-style: normal; line-height: 1; }
-.crow .dots button i { width: 15px; height: 15px; border-color: color-mix(in srgb, var(--ink) 45%, transparent); }
-.crow .dots button.on i { border-color: var(--blue); }
+
+/* ===== Hoja de libro · estilo iOS ===== */
+.panel.ios { --g1: color-mix(in srgb, var(--ink) 5%, var(--paper)); --g2: var(--paper); --sep: color-mix(in srgb, var(--ink) 14%, transparent); --fill: color-mix(in srgb, var(--ink) 9%, transparent);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", system-ui, sans-serif; font-size: 17px; background: var(--g1); padding: 6px 16px 0; border-radius: 12px 12px 0 0; letter-spacing: -.01em; }
+:root[data-theme="dark"] .panel.ios { --g1: #000; --g2: #1c1c1e; --sep: rgba(255, 255, 255, .16); --fill: rgba(118, 118, 128, .24); }
+@media (min-width: 640px) { .panel.ios { border-radius: 14px; } }
+.panel.ios input, .panel.ios select, .panel.ios textarea, .panel.ios button { font-family: inherit; letter-spacing: inherit; }
+.panel.ios .grab { margin: 2px auto 0; }
+.ios .nav { position: sticky; top: 0; z-index: 3; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; margin: 0 -16px; padding: 4px 16px; min-height: 48px; background: color-mix(in srgb, var(--g1) 88%, transparent); -webkit-backdrop-filter: blur(18px) saturate(1.6); backdrop-filter: blur(18px) saturate(1.6); }
+.ios .nav h2 { margin: 0; font: 600 17px/1.2 inherit; font-family: inherit; font-style: normal; color: var(--ink); text-align: center; }
+.ios .nb { justify-self: start; color: var(--blue); font-size: 17px; padding: 8px 0; min-height: 44px; }
+.ios .nb.strong { justify-self: end; font-weight: 600; }
+.ios .link { color: var(--blue); font-size: 15px; font-variant-caps: normal; letter-spacing: 0; font-style: normal; }
+.ios .link.g { color: var(--gray); }
+.ios .card { margin-top: 18px; background: var(--g2); border-radius: 12px; padding: 0; overflow: hidden; }
+.ios .crow { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; padding: 0 16px; width: 100%; text-align: left; border: 0; }
+.ios .crow + .crow { border-top: 0; }
+.ios .crow + .crow::before { content: ''; position: absolute; top: 0; left: 16px; right: 0; height: 1px; background: var(--sep); transform: scaleY(.5); }
+.ios .crow > label, .ios .crow > .cl { flex: none; font: 400 17px/1.2 inherit; font-family: inherit; font-style: normal; color: var(--ink); }
+.ios .crow select, .ios .crow input { flex: 1; min-width: 0; text-align: right; text-align-last: right; color: var(--gray); font-size: 17px; border: 0; background-color: transparent; padding: 0 20px 0 0; height: 44px; outline: none; border-radius: 0; box-shadow: none; }
+.ios .crow input { padding-right: 0; }
+.ios .crow input[type="date"] { color: var(--ink); }
+.ios .crow select { background-image: none; }
+.ios .crow select::after { content: none; }
+.ios .crow:has(select)::after { content: '⌃⌄'; position: absolute; right: 16px; top: 50%; transform: translateY(-50%) scaleX(.8); width: 8px; font-size: 0; }
+.ios .crow:has(select) { }
+.ios .crow:has(select) select { padding-right: 18px; background: no-repeat right 1px center / 7px 14px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 14' fill='none' stroke='%23999' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 5l2.5-3L6 5M1 9l2.5 3L6 9'/%3E%3C/svg%3E"); }
+.ios .crow:has(select)::after { content: none; }
+.ios .crow select:disabled { opacity: .4; }
+.ios .crow.tf input { text-align: left; color: var(--ink); }
+.ios .crow.tf { gap: 10px; }
+.ios .crow.tf > label { width: 52px; color: var(--gray); font-size: 15px; }
+.ios .crow input::placeholder, .ios textarea::placeholder { color: color-mix(in srgb, var(--ink) 32%, transparent); }
+.ios .crow input.lft { text-align: left; color: var(--ink); }
+.ios .crow input.err::placeholder { color: var(--red); }
+.ios .crow.qr span { flex: 1; padding: 11px 0; font-size: 16px; line-height: 1.35; }
+.ios .crow.qr button { color: var(--gray); font-size: 22px; padding: 0 4px; }
+.ios .del { justify-content: center; color: var(--red); font-size: 17px; }
+.ios .sh { margin: 22px 0 -10px 16px; font-size: 13px; text-transform: uppercase; letter-spacing: .02em; color: var(--gray); font-family: inherit; font-style: normal; }
+.ios .card.notes { padding: 6px 16px; }
+.ios .card.notes textarea { width: 100%; min-height: 96px; border: 0; background: transparent; color: var(--ink); font-size: 17px; line-height: 1.35; resize: none; outline: none; padding: 4px 0; }
+.ios .head { display: flex; gap: 14px; align-items: flex-start; margin-top: 16px; }
+.ios .head .cover-wrap { flex: none; width: 74px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.ios .head .cover { width: 66px; height: 96px; align-self: auto; min-height: 0; font-size: 26px; border-radius: 3px 7px 7px 3px; border-left-width: 5px; box-shadow: 0 4px 14px rgba(0, 0, 0, .22); }
+.ios .head .card.fields { flex: 1; min-width: 0; margin-top: 0; }
+.ios .lookup { margin-top: 10px; }
+.ios .lookup .qadd { gap: 10px; align-items: center; display: flex; }
+.ios .lookup .qadd input { flex: 1; min-width: 0; height: 36px; border: 0; border-radius: 10px; background: var(--fill) no-repeat 10px center / 16px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23999' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-4-4'/%3E%3C/svg%3E"); padding: 0 12px 0 34px; font-size: 17px; color: var(--ink); box-shadow: none; }
+.ios .lookup .qadd .btn { background: none; border: 0; color: var(--blue); min-height: 36px; padding: 0; font-size: 17px; border-radius: 0; }
+.ios .res { border-top: 0; margin: 10px 0 0; background: var(--g2); border-radius: 12px; padding: 0 16px; }
+.ios .hint { color: var(--gray); font-size: 14px; }
+.ios .dupw { margin-top: 10px; border-radius: 12px; font-size: 15px; }
+.ios .seg { margin-top: 18px; display: flex; gap: 0; padding: 2px; border-radius: 9px; background: var(--fill); overflow: visible; }
+.ios .seg button { flex: 1 1 0; min-width: 0; padding: 0 2px; height: 32px; border-radius: 7px; color: var(--ink); font-size: 13px; font-weight: 500; text-align: center; white-space: nowrap; background: transparent; box-shadow: none; position: relative; }
+.ios .seg button[aria-pressed="true"] { background: #fff; color: #000; font-weight: 600; box-shadow: 0 3px 8px rgba(0, 0, 0, .12), 0 3px 1px rgba(0, 0, 0, .04); }
+:root[data-theme="dark"] .ios .seg button[aria-pressed="true"] { background: #636366; color: #fff; }
+.ios .dots { display: flex; align-items: center; gap: 0; }
+.ios .dots button { padding: 8px 3px; }
+.ios .dots button i { display: block; width: auto; height: auto; border: 0; background: none; font-style: normal; font-size: 26px; line-height: 1; color: color-mix(in srgb, var(--ink) 22%, transparent); }
+.ios .dots button.on i { color: var(--blue); background: none; }
+.ios .dots .clr { margin-left: 8px; font-size: 15px; padding: 0; }
+.ios .switch { width: 51px; height: 31px; border-radius: 999px; background: var(--fill); flex: none; padding: 0; }
+.ios .switch i { top: 2px; left: 2px; width: 27px; height: 27px; box-shadow: 0 3px 8px rgba(0, 0, 0, .15), 0 3px 1px rgba(0, 0, 0, .06); }
+.ios .switch[aria-checked="true"] { background: var(--blue); }
+.ios .switch[aria-checked="true"] i { transform: translateX(20px); }
+.ios .sugg .sg { min-height: 56px; padding: 6px 12px 6px 16px; gap: 12px; justify-content: flex-start; cursor: pointer; }
+.ios .sugg .sg .cover { width: 28px; height: 40px; min-height: 0; font-size: 12px; align-self: auto; flex: none; border-left-width: 3px; }
+.ios .sugg .si { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.ios .sugg .st1 { font-size: 16px; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ios .sugg .st2 { font-size: 13px; color: var(--gray); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ios .sugg .chev { color: color-mix(in srgb, var(--ink) 30%, transparent); font-size: 24px; line-height: 1; }
+.ios-end { height: calc(28px + env(safe-area-inset-bottom, 0px)); }
 </style>
 
 <div class="wrap" id="app"></div>
@@ -1344,36 +1410,71 @@ h2 { font-size: 26px; line-height: 1.15; }
     var layer = document.getElementById('layer'), o = document.getElementById('sheet');
     if (!o) { o = document.createElement('div'); o.id = 'sheet'; o.className = 'overlay'; layer.appendChild(o); }
     var cov = d.cover ? '<img src="' + esc(d.cover) + '" alt="" referrerpolicy="no-referrer">' : esc(initials(d.author, d.title, '·'));
-    o.innerHTML = '<div class="panel" role="dialog" aria-modal="true" aria-label="' + (d.id ? 'Editar libro' : 'Nuevo libro') + '">' +
+    var SL = { 'de consulta': 'Consulta' };
+    o.innerHTML = '<div class="panel ios" role="dialog" aria-modal="true" aria-label="' + (d.id ? 'Editar libro' : 'Nuevo libro') + '">' +
       '<div class="grab" aria-hidden="true"></div>' +
-      '<div class="ph"><h2 class="titled">' + (d.id ? 'Editar libro' : 'Añadir libro') + '</h2><button class="icon-btn" data-act="close" aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>' + lookupHTML(d) +
-      '<div class="head"><div class="cover-wrap"><div class="cover" data-ini="' + esc(initials(d.author, d.title, '·')) + '">' + cov + '</div>' +
+      '<div class="nav"><button class="nb" data-act="close">Cancelar</button><h2>' + (d.id ? 'Editar libro' : 'Nuevo libro') + '</h2><button class="nb strong" data-act="save">' + (d.dup ? 'Añadir' : 'Guardar') + '</button></div>' +
+      dupWarnHTML(d) + lookupHTML(d) +
+      '<div class="head"><div class="cover-wrap"><div class="cover k' + kDraft(d) + '" id="sh-cover" data-ini="' + esc(initials(d.author, d.title, '·')) + '">' + cov + '</div>' +
       '<button class="link" data-act="cover-pick">' + (d.cover ? 'Cambiar' : 'Añadir portada') + '</button>' + (d.cover ? '<button class="link g" data-act="cover-clear">Quitar</button>' : '') +
       '<input type="file" id="cover-file" accept="image/*" class="visually-hidden" tabindex="-1" aria-label="Elegir portada"></div>' +
-      '<div class="fields"><div class="f soft"><label for="f-title">Título</label><input id="f-title" data-f="title" value="' + esc(d.title) + '" autocomplete="off"></div>' +
-      '<div class="f soft"><label for="f-author">Autor</label><input id="f-author" data-f="author" value="' + esc(d.author) + '" autocomplete="off"></div></div></div>' +
+      '<div class="card fields"><div class="crow tf"><label for="f-title">Título</label><input id="f-title" data-f="title" value="' + esc(d.title) + '" placeholder="Obligatorio" autocomplete="off"></div>' +
+      '<div class="crow tf"><label for="f-author">Autor</label><input id="f-author" data-f="author" value="' + esc(d.author) + '" placeholder="Opcional" autocomplete="off"></div></div></div>' +
+      '<div id="sugg">' + suggHTML(d) + '</div>' +
       '<div class="card">' +
       '<div class="crow"><label for="f-cat">Categoría</label><select id="f-cat" data-f="cat"><option value=""' + (!d.cat ? ' selected' : '') + '>Sin categoría</option>' + catNames().map(function (g) { return '<option value="' + esc(g) + '"' + (d.cat === g ? ' selected' : '') + '>' + esc(g) + '</option>'; }).join('') + '</select></div>' +
       '<div class="crow"><label for="f-sub">Subcategoría</label><select id="f-sub" data-f="sub"' + (subsOf(d.cat).filter(Boolean).length ? '' : ' disabled') + '><option value=""' + (!d.sub ? ' selected' : '') + '>Ninguna</option>' + subsOf(d.cat).filter(Boolean).map(function (g) { return '<option value="' + esc(g) + '"' + (d.sub === g ? ' selected' : '') + '>' + esc(g) + '</option>'; }).join('') + '</select></div>' +
       '<div class="crow"><label for="f-year">Año</label><input id="f-year" data-f="year" inputmode="numeric" value="' + esc(d.year) + '" placeholder="—" autocomplete="off"></div></div>' +
       '<div class="seg" role="group" aria-label="Estado">' + STATES.map(function (s) {
-        return '<button class="sc" data-act="set-status" data-v="' + s + '" aria-pressed="' + (d.status === s) + '">' + cap(s) + '</button>';
+        return '<button class="sc" data-act="set-status" data-v="' + s + '" aria-pressed="' + (d.status === s) + '">' + cap(SL[s] || s) + '</button>';
       }).join('') + '</div>' +
       '<div class="card">' +
       (d.status === 'leído' ? '<div class="crow"><label for="f-finished">Leído en</label><select id="f-finished" data-f="finished">' + yearOptions(d.finished) + '</select></div>' : '') +
       '<div class="crow"><span class="cl">Puntuación</span><div class="dots">' + [1, 2, 3, 4, 5].map(function (n) {
-        return '<button class="' + (d.rating >= n ? 'on' : '') + '" data-act="set-rating" data-v="' + n + '" aria-label="' + n + ' de 5"><i></i></button>';
+        return '<button class="' + (d.rating >= n ? 'on' : '') + '" data-act="set-rating" data-v="' + n + '" aria-label="' + n + ' de 5"><i>★</i></button>';
       }).join('') + (d.rating ? '<button class="clr link g" data-act="set-rating" data-v="0">Quitar</button>' : '') + '</div></div>' +
       '<div class="crow"><span class="cl">Prestado</span><button class="switch" data-act="toggle-lent" role="switch" aria-checked="' + (!!d.lent) + '" aria-pressed="' + (!!d.lent) + '" aria-label="Prestado"><i></i></button></div>' +
       (d.lent ? '<div class="crow"><label for="f-lentto">¿A quién?</label><input id="f-lentto" data-f="lentTo" value="' + esc(d.lentTo) + '" placeholder="Nombre" autocomplete="off"></div><div class="crow"><label for="f-lentsince">Desde</label><input id="f-lentsince" type="date" data-f="lentSince" value="' + esc(d.lentSince) + '"></div>' : '') + '</div>' +
-      '<div class="f soft notes"><label for="f-notes">Notas</label><textarea id="f-notes" data-f="notes" placeholder="Lo que quieras recordar de este libro">' + esc(d.notes) + '</textarea></div>' +
-      '<div class="sec"><span class="lbl">Citas</span>' + (d.quotes.length ? '<ul class="ql">' + d.quotes.map(function (q, i) {
-        return '<li><span>' + esc(q) + '</span><button data-act="rm-quote" data-i="' + i + '" aria-label="Quitar cita">×</button></li>';
-      }).join('') + '</ul>' : '') +
-      '<div class="qadd"><input id="f-quote" data-f="newQuote" placeholder="Nueva cita" value="' + esc(d.newQuote) + '" autocomplete="off" aria-label="Nueva cita"><button class="btn sc" data-act="add-quote">Añadir</button></div></div>' +
-      dupWarnHTML(d) +
-      '<div class="actions">' + (d.id ? '<button class="btn danger sc" data-act="del-sheet">Eliminar</button>' : '') + '<span class="sp"></span><button class="btn sc" data-act="close">Cancelar</button><button class="btn solid sc" data-act="save">' + (d.dup ? 'Añadir igualmente' : 'Guardar') + '</button></div></div>';
-    if (d.dup) { var pn = o.querySelector('.panel'); if (pn) pn.scrollTop = pn.scrollHeight; }
+      '<div class="card notes"><textarea id="f-notes" data-f="notes" aria-label="Notas" placeholder="Notas">' + esc(d.notes) + '</textarea></div>' +
+      '<p class="sh">Citas</p><div class="card">' + d.quotes.map(function (q, i) {
+        return '<div class="crow qr"><span>' + esc(q) + '</span><button data-act="rm-quote" data-i="' + i + '" aria-label="Quitar cita">×</button></div>';
+      }).join('') +
+      '<div class="crow"><input id="f-quote" data-f="newQuote" class="lft" placeholder="Nueva cita" value="' + esc(d.newQuote) + '" autocomplete="off" aria-label="Nueva cita"><button class="link" data-act="add-quote">Añadir</button></div></div>' +
+      (d.id ? '<div class="card"><button class="crow del" data-act="del-sheet">Eliminar libro</button></div>' : '') +
+      '<div class="ios-end"></div></div>';
+  }
+
+  /* Color de portada del borrador (igual que en la lista) y avisos «ya lo tienes» */
+  function kDraft(d) {
+    var k = kOf({ id: '#draft', author: d.author });
+    if (k !== undefined) return k;
+    var h = 0, t = norm(d.author || d.title); for (var i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) >>> 0;
+    return h % 8;
+  }
+  function suggMatches(d) {
+    var qt = norm(d.title).trim(), qa = norm(d.author).trim();
+    if (qt.length < 2 && qa.length < 2) return [];
+    var out = state.books.filter(function (b) {
+      if (b.id === d.id) return false;
+      var okT = qt.length >= 2 && norm(b.title).indexOf(qt) > -1, okA = qa.length >= 2 && norm(b.author).indexOf(qa) > -1;
+      if (qt.length >= 2 && qa.length >= 2) return okT && okA;
+      return okT || okA;
+    });
+    out.sort(function (x, y) { return (norm(x.title).indexOf(qt) === 0 ? 0 : 1) - (norm(y.title).indexOf(qt) === 0 ? 0 : 1); });
+    return out.slice(0, 5);
+  }
+  function suggHTML(d) {
+    var m = suggMatches(d); if (!m.length) return '';
+    return '<p class="sh">Ya en tu biblioteca</p><div class="card sugg">' + m.map(function (b) {
+      var cv = b.cover ? '<img src="' + esc(b.cover) + '" alt="" referrerpolicy="no-referrer">' : esc(initials(b.author, b.title, ''));
+      return '<button class="crow sg" data-act="open-dup" data-id="' + b.id + '"><span class="cover k' + kOf(b) + '" data-ini="' + esc(initials(b.author, b.title, '')) + '">' + cv + '</span><span class="si"><span class="st1">' + esc(b.title) + '</span><span class="st2">' + esc(b.author || '') + (b.cat ? (b.author ? ' · ' : '') + esc(b.cat) : '') + '</span></span><span class="chev">›</span></button>';
+    }).join('') + '</div>';
+  }
+  function liveSheet() {
+    var d = state.draft; if (!d) return;
+    var cv = document.getElementById('sh-cover');
+    if (cv && !d.cover) { var ini = initials(d.author, d.title, '·'); cv.textContent = ini; cv.setAttribute('data-ini', ini); cv.className = 'cover k' + kDraft(d); }
+    var sg = document.getElementById('sugg'); if (sg) sg.innerHTML = suggHTML(d);
   }
 
   /* Buscador de datos y portada */
@@ -1518,7 +1619,7 @@ h2 { font-size: 26px; line-height: 1.15; }
       var t = e.target;
       if (t.id === 'search') { state.q = t.value; render(); return; }
       if (t.id === 'dlg-name' && state.dlg) { state.dlg.value = t.value; return; }
-      if (t.dataset.f && state.draft) { if ((t.dataset.f === 'title' || t.dataset.f === 'author') && state.draft.dup) { state.draft.dup = null; state.draft.dupOk = false; var dw = document.querySelector('.dupw'); if (dw) dw.remove(); var sb = document.querySelector('[data-act="save"]'); if (sb) sb.textContent = 'Guardar'; } state.draft[t.dataset.f] = t.dataset.f === 'finished' ? (t.value ? +t.value : null) : t.value; if (t.dataset.f === 'finished') state.draft.keepUndated = !t.value; if (t.dataset.f === 'cat') { state.draft.sub = ''; renderSheet(); return; } t.classList.remove('err'); }
+      if (t.dataset.f && state.draft) { if ((t.dataset.f === 'title' || t.dataset.f === 'author') && state.draft.dup) { state.draft.dup = null; state.draft.dupOk = false; var dw = document.querySelector('.dupw'); if (dw) dw.remove(); var sb = document.querySelector('[data-act="save"]'); if (sb) sb.textContent = 'Guardar'; } state.draft[t.dataset.f] = t.dataset.f === 'finished' ? (t.value ? +t.value : null) : t.value; if (t.dataset.f === 'finished') state.draft.keepUndated = !t.value; if (t.dataset.f === 'cat') { state.draft.sub = ''; renderSheet(); return; } t.classList.remove('err'); if (t.dataset.f === 'title' || t.dataset.f === 'author') liveSheet(); }
     });
     r.addEventListener('change', function (e) {
       if (e.target.classList.contains('stsel')) {
