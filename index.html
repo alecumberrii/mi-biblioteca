@@ -558,6 +558,13 @@ h2 { font-size: 26px; line-height: 1.15; }
 .actions { border-top: 0; margin-top: 18px; padding-top: 10px; gap: 10px; }
 .actions .btn { border-radius: 999px; min-height: 46px; padding: 0 22px; }
 .actions .btn.solid { flex: 1; max-width: 220px; }
+
+.seg button { flex: 1 1 0; min-width: 0; padding: 9px 4px 8px; font-size: 15.5px; text-align: center; }
+.head .cover { background: color-mix(in srgb, var(--ink) 7%, transparent); color: var(--gray); }
+.head .cover:not(:has(img)) { font-size: 0; border: 1.5px dashed color-mix(in srgb, var(--ink) 28%, transparent); border-left-width: 1.5px; box-shadow: none; }
+.head .cover:not(:has(img))::after { content: '+'; font-size: 34px; font-style: normal; line-height: 1; }
+.crow .dots button i { width: 15px; height: 15px; border-color: color-mix(in srgb, var(--ink) 45%, transparent); }
+.crow .dots button.on i { border-color: var(--blue); }
 </style>
 
 <div class="wrap" id="app"></div>
