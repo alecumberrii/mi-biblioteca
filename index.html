@@ -568,8 +568,8 @@ h2 { font-size: 26px; line-height: 1.15; }
 .panel.ios .grab { margin: 2px auto 0; }
 .ios .nav { position: sticky; top: 0; z-index: 3; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; margin: 0 -16px; padding: 4px 16px; min-height: 48px; background: color-mix(in srgb, var(--g1) 88%, transparent); -webkit-backdrop-filter: blur(18px) saturate(1.6); backdrop-filter: blur(18px) saturate(1.6); }
 .ios .nav h2 { margin: 0; font-size: 22px; font-style: italic; font-weight: 400; color: var(--ink); text-align: center; }
-.ios .nb { justify-self: start; color: var(--blue); font-size: 18px; padding: 8px 0; min-height: 44px; }
-.ios .nb.strong { justify-self: end; font-weight: 600; }
+.ios .nbt { justify-self: start; color: var(--blue); font-size: 18px; padding: 8px 0; min-height: 44px; }
+.ios .nbt.strong { justify-self: end; font-weight: 600; }
 .ios .link { color: var(--blue); font-size: 15px; font-variant-caps: normal; letter-spacing: 0; }
 .ios .link.g { color: var(--gray); }
 .ios .card { margin-top: 16px; background: var(--g2); border-radius: 16px; padding: 0; overflow: hidden; }
@@ -1494,7 +1494,7 @@ html:not(.desk) body { padding-bottom: calc(110px + env(safe-area-inset-bottom, 
     var SL = { 'de consulta': 'Consulta' };
     o.innerHTML = '<div class="panel ios" role="dialog" aria-modal="true" aria-label="' + (d.id ? 'Editar libro' : 'Nuevo libro') + '">' +
       '<div class="grab" aria-hidden="true"></div>' +
-      '<div class="nav"><button class="nb" data-act="close">Cancelar</button><h2>' + (d.id ? 'Editar libro' : 'Nuevo libro') + '</h2><button class="nb strong" data-act="save">' + (d.dup ? 'Añadir' : 'Guardar') + '</button></div>' +
+      '<div class="nav"><button class="nbt" data-act="close">Cancelar</button><h2>' + (d.id ? 'Editar libro' : 'Nuevo libro') + '</h2><button class="nbt strong" data-act="save">' + (d.dup ? 'Añadir' : 'Guardar') + '</button></div>' +
       dupWarnHTML(d) + lookupHTML(d) +
       '<div class="head"><div class="cover-wrap"><div class="cover k' + kDraft(d) + '" id="sh-cover" data-ini="' + esc(initials(d.author, d.title, '')) + '">' + cov + '</div>' +
       '<button class="link" data-act="cover-pick">' + (d.cover ? 'Cambiar' : 'Añadir portada') + '</button>' + (d.cover ? '<button class="link g" data-act="cover-clear">Quitar</button>' : '') +
