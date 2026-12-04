@@ -427,6 +427,9 @@ h2 { font-size: 26px; line-height: 1.15; }
 .dupw { display: flex; flex-direction: column; gap: 2px; align-items: flex-start; margin-top: 20px; padding: 10px 12px; border: 1.5px solid var(--red); border-radius: 12px; background: color-mix(in srgb, var(--red) 7%, var(--paper)); }
 .dupw b { color: var(--red); font-weight: 500; }
 .nb.lent { font-size: 15px; opacity: 1; }
+.nb.pos { font-size: 14.5px; opacity: 1; font-style: normal; color: var(--ink); }
+.nb.pos b { font-weight: 500; color: var(--blue); }
+.nb.pos .nba { color: var(--gray); font-style: italic; }
 .late, .nb.late { color: var(--red); }
 .out-tag { max-width: 14em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
@@ -747,6 +750,16 @@ h2 { font-size: 26px; line-height: 1.15; }
       : n.prev ? 'Después de «' + esc(n.prev.title) + '», al final' : 'Antes de «' + esc(n.next.title) + '», al principio';
     return '<div class="nb">' + t + '</div>';
   }
+  /* Al buscar: dónde va el libro en la estantería (el anterior y el siguiente que sí están en su sitio) */
+  function shelfPos(b) {
+    function lab(x) { var a = String(x.author || '').split(',')[0].trim(); return '«' + esc(x.title) + '»' + (a ? ' <span class="nba">(' + esc(a) + ')</span>' : ''); }
+    if (!b.cat) return '<div class="nb pos"><b>Sin clasificar:</b> aún no tiene sitio en la estantería</div>';
+    var n = neighbors(b), where = esc(b.cat) + (b.sub ? ' › ' + esc(b.sub) : '');
+    var t = !n || (!n.prev && !n.next) ? 'único libro de esta categoría'
+      : n.prev && n.next ? 'entre ' + lab(n.prev) + ' y ' + lab(n.next)
+      : n.prev ? 'tras ' + lab(n.prev) + ', al final' : 'antes de ' + lab(n.next) + ', al principio';
+    return '<div class="nb pos"><b>' + where + ':</b> ' + t + '</div>';
+  }
   function find(id) { return state.books.filter(function (b) { return b.id === id; })[0]; }
 
   function visible() {
@@ -870,7 +883,7 @@ h2 { font-size: 26px; line-height: 1.15; }
       '<div class="cover k' + kOf(b) + '" data-ini="' + esc(initials(b.author, b.title, '')) + '">' + cov + '</div><div class="info"><div class="t">' + esc(b.title) + '' + '</div>' +
       '<div class="a">' + esc(b.author) + '</div><div class="m">' + (dim ? outTags(b).map(function (t) { return '<span class="out-tag sc">' + esc(cap(t)) + '</span>'; }).join('') : '') +
       (o.sub && b.sub ? '<span>' + esc(b.sub) + '</span>' : '') + (b.year ? '<span class="y">' + esc(b.year) + '</span>' : '') + (b.rating ? rating(b.rating) : '') + '</div>' +
-      (o.lentline && b.lent ? lentLine(b) : '') + (hintOn ? nbText(b) : '') + '</div>' +
+      (o.lentline && b.lent ? lentLine(b) : '') + (state.q ? shelfPos(b) : (hintOn ? nbText(b) : '')) + '</div>' +
       statusPill(b) + '</div></li>';
   }
 
