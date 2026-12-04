@@ -530,10 +530,10 @@ h2 { font-size: 26px; line-height: 1.15; }
       history.replaceState(null, '', location.pathname + location.search);
     }
   } catch (e) {}
-  /* Conexión incluida: la app abre sin pedir nada en cualquier dispositivo (sin clave). */
+  /* La dirección va incluida; la primera vez en cada dispositivo se pide la respuesta a una pregunta (se comprueba en la hoja, no aquí). */
   var URL_API = 'https://script.google.com/macros/s/AKfycbzBvv8Wu2cRUGdzrqHyCQS-P4itbhvsIaBZWGZBk8LC265EagCK1X2ZSnFErHMHfjoE/exec';
-  if (!conf.url) conf = { url: URL_API, key: '' };
-  if (conf.url === URL_API) conf.key = conf.key || '';
+  if (!conf.url) conf.url = URL_API;
+  function norma(t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim(); }
 
   function escA(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   var askShown = false;
@@ -541,22 +541,25 @@ h2 { font-size: 26px; line-height: 1.15; }
     if (askShown) return; askShown = true;
     var o = document.createElement('div'); o.className = 'dlg-overlay'; o.id = 'conn';
     o.innerHTML = '<div class="dlg" role="dialog" aria-modal="true" aria-label="Conectar con la hoja">' +
-      '<h2 class="titled">Conectar con tu hoja</h2>' +
-      '<p class="hint">' + escA(msg || 'Pega la dirección de la aplicación web de Apps Script y la clave. Se guardan solo en este dispositivo.') + '</p>' +
-      '<div class="f" style="margin-top:14px"><label for="conn-url">Dirección (termina en /exec)</label><input id="conn-url" value="' + escA(conf.url) + '" autocomplete="off" autocapitalize="off" spellcheck="false"></div>' +
-      '<div class="f" style="margin-top:14px"><label for="conn-key">Clave</label><input id="conn-key" value="' + escA(conf.key) + '" autocomplete="off" autocapitalize="off" spellcheck="false"></div>' +
-      '<div class="actions"><span class="sp"></span><button class="btn solid sc" id="conn-save">Guardar</button></div></div>';
+      '<h2 class="titled">Mi biblioteca</h2>' +
+      '<p class="hint">' + escA(msg || 'Para entrar en este dispositivo, responde:') + '</p>' +
+      '<div class="f" style="margin-top:14px"><label for="conn-key">¿Qué autor te inspira?</label><input id="conn-key" autocomplete="off" autocapitalize="off" spellcheck="false"></div>' +
+      '<div class="actions"><span class="sp"></span><button class="btn solid sc" id="conn-save">Entrar</button></div></div>';
     document.getElementById('layer').appendChild(o);
-    document.getElementById('conn-save').addEventListener('click', function () {
-      var u = document.getElementById('conn-url').value.trim(), k = document.getElementById('conn-key').value.trim();
-      if (!/^https:\/\/script\.google\.com\/.+\/exec/.test(u) || !k) { document.getElementById('conn-url').classList.add('err'); return; }
-      try { localStorage.setItem(CKEY, JSON.stringify({ url: u, key: k })); } catch (e) {}
+    var inp = document.getElementById('conn-key');
+    function entrar() {
+      var k = norma(inp.value);
+      if (!k) { inp.classList.add('err'); return; }
+      try { localStorage.setItem(CKEY, JSON.stringify({ url: URL_API, key: k })); } catch (e) {}
       location.reload();
-    });
+    }
+    document.getElementById('conn-save').addEventListener('click', entrar);
+    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') entrar(); });
+    setTimeout(function () { inp.focus(); }, 50);
   }
 
   function call(fn, args) {
-    if (!conf.url) { askConn(); return Promise.reject(new Error('Falta conectar con la hoja.')); }
+    if (!conf.key) { askConn(); return Promise.reject(new Error('Falta entrar.')); }
     return fetch(conf.url, {
       method: 'POST', redirect: 'follow',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -564,7 +567,7 @@ h2 { font-size: 26px; line-height: 1.15; }
     }).then(function (r) { return r.json(); }, function () { throw new Error('Sin conexión con la hoja.'); })
       .then(function (j) {
         if (!j || !j.ok) {
-          if (j && j.code === 'clave') askConn('La clave no coincide con la de la hoja. Revísala.');
+          if (j && j.code === 'clave') { try { localStorage.removeItem(CKEY); } catch (e) {} conf.key = ''; askShown = false; askConn('Esa respuesta no es correcta. Inténtalo de nuevo.'); };
           throw new Error((j && j.error) || 'Respuesta no válida de la hoja.');
         }
         return j.data;
@@ -585,7 +588,7 @@ h2 { font-size: 26px; line-height: 1.15; }
     return b;
   }
   window.google = { script: { run: builder(null, null) } };
-  if (!conf.url) askConn();
+  if (!conf.key) askConn();
 })();
 </script>
 <script>
