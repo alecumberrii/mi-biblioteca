@@ -728,12 +728,12 @@ html:not(.desk) .pills { margin-top: 14px; }
 html:not(.desk) .catact { margin-top: 6px; }
 
 /* ===== Escritorio A: tabla con columnas, secciones por letra y ficha al lado ===== */
-.desk .dhead { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; }
+.desk .dhead { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 4px 20px; }
 .desk .dhead .dh { min-width: 0; }
 .desk .dhead .tools { margin-top: 10px; flex: none; }
 .desk .dhead .search { flex: none; width: 250px; }
 .desk .lt { margin: 14px 0 2px; padding: 0 8px; font-size: 15px; font-style: italic; color: var(--red); }
-.desk .row-fg { display: grid; grid-template-columns: 30px minmax(0, 1fr) 210px 56px 128px; column-gap: 16px; align-items: center; padding: 5px 8px; min-height: 50px; }
+.desk .row-fg { width: auto; display: grid; grid-template-columns: 30px minmax(120px, 1fr) minmax(90px, 190px) 48px 124px; column-gap: 16px; align-items: center; padding: 5px 8px; min-height: 50px; }
 .desk .row-fg .info { display: contents; }
 .desk .row-fg .cover { width: 28px; height: 38px; align-self: center; }
 .desk .row-fg .t { font-size: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -745,7 +745,8 @@ html:not(.desk) .catact { margin-top: 6px; }
 @media (min-width: 1000px) {
   #sheet.overlay { background: transparent; pointer-events: none; }
   #sheet .panel { pointer-events: auto; border-left: 1px solid var(--line); }
-  html.sheet-open.desk body { padding-right: 440px; }
+  #sheet .panel { max-width: 350px; }
+  html.sheet-open.desk body { padding-right: 366px; }
 }
 </style>
 
