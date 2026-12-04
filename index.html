@@ -717,6 +717,15 @@ html:not(.desk) body { padding-bottom: calc(110px + env(safe-area-inset-bottom, 
 html:not(.desk) .st { width: 36px; height: 36px; }
 html:not(.desk) .st .sg { left: 8px; width: 21px; height: 21px; margin-top: -10.5px; }
 html:not(.desk) .stsel { width: 36px; height: 36px; padding: 0; color: transparent; font-size: 1px; }
+
+/* ===== Móvil (propuesta A): título = categoría desplegable, filtros por estado, lista compacta ===== */
+html:not(.desk) .kicker, html:not(.desk) .quote { display: none; }
+html:not(.desk) #app h2.titled { display: none; }
+html:not(.desk) .top.mob { position: absolute; top: calc(20px + env(safe-area-inset-top, 0px)); right: max(16px, env(safe-area-inset-right, 0px)); min-height: 0; z-index: 12; }
+html:not(.desk) .tmenu h1 { margin-top: 6px; }
+html:not(.desk) .hsub { margin-top: 0; }
+html:not(.desk) .pills { margin-top: 14px; }
+html:not(.desk) .catact { margin-top: 6px; }
 </style>
 
 <div class="wrap" id="app"></div>
@@ -990,8 +999,8 @@ html:not(.desk) .stsel { width: 36px; height: 36px; padding: 0; color: transpare
       if (state.tab === 'deseados') return b.status === 'deseado';
       if (state.tab === 'prestado') return !!b.lent;
       if (state.tab === 'biblioteca') {
-        if (state.filter !== 'todos' && b.status !== state.filter) return false;
-        if (inCat && state.cat !== ALL) { if (state.cat === NOCAT ? !!b.cat : b.cat !== state.cat) return false; if (state.sub && (b.sub || '') !== state.sub) return false; }
+        if (state.filter === 'prestado') { if (!b.lent) return false; } else if (state.filter !== 'todos' && b.status !== state.filter) return false;
+        if (inCat && state.cat !== ALL && !(q && !deskMQ.matches)) { if (state.cat === NOCAT ? !!b.cat : b.cat !== state.cat) return false; if (state.sub && (b.sub || '') !== state.sub) return false; }
       }
       return true;
     });
@@ -1126,7 +1135,7 @@ html:not(.desk) .stsel { width: 36px; height: 36px; padding: 0; color: transpare
     return head + '<p class="note">Mismo título y autor, o títulos que empiezan igual con el mismo autor. Los libros en otro idioma no se detectan. Toca uno para abrirlo y, si sobra, eliminarlo.</p>' +
       g.map(function (grp) { return '<div class="ssh">' + esc(grp[0].title) + '</div>' + rows(grp, { sub: true }); }).join('');
   }
-  function viewMode() { return state.view || (deskMQ.matches ? 'lista' : 'grid'); }
+  function viewMode() { return state.view || 'lista'; }
   function gridHTML(items, o) {
     return '<ul class="gridv">' + items.map(function (b) {
       var ini = initials(b.author, b.title, '');
@@ -1227,8 +1236,8 @@ html:not(.desk) .stsel { width: 36px; height: 36px; padding: 0; color: transpare
     return state.books.filter(function (b) { return k === 'biblioteca' ? true : k === 'leyendo' ? b.status === 'leyendo' : k === 'porleer' ? b.status === 'pendiente' : k === 'deseados' ? b.status === 'deseado' : !!b.lent; }).length;
   }
   function filterPills() {
-    return '<div class="pills" role="group" aria-label="Filtrar por estado">' + ['todos'].concat(STATES).map(function (st) {
-      return '<button class="pill sc" data-act="filter" data-v="' + st + '" aria-pressed="' + (state.filter === st) + '">' + cap(st) + '</button>';
+    return '<div class="pills" role="group" aria-label="Filtrar por estado">' + ['todos'].concat(STATES).concat(['prestado']).map(function (st) {
+      return '<button class="pill sc" data-act="filter" data-v="' + st + '" aria-pressed="' + (state.filter === st) + '">' + (st === 'prestado' ? 'Prestados' : cap(st)) + '</button>';
     }).join('') + '</div>';
   }
   function sideHTML() {
@@ -1262,11 +1271,29 @@ html:not(.desk) .stsel { width: 36px; height: 36px; padding: 0; color: transpare
     if (searchShown) return '<div class="bbar' + (anim ? ' enter' : '') + '" role="search"><label class="bsearch">' + ICON.search + '<input id="search" type="search" placeholder="Buscar en ' + n + ' libros" value="' + esc(state.q) + '" autocomplete="off" autocapitalize="off" enterkeyhint="search" aria-label="Buscar por título o autor"></label><button class="bgl" data-act="search-toggle" aria-label="Cerrar búsqueda">' + ICON.xmark + '</button></div>';
     return '<div class="bbar" role="toolbar" aria-label="Acciones">' + (state.tab === 'autores' ? '<span class="bsp"></span>' : '<button class="bsearch fake" data-act="search-toggle" aria-label="Buscar">' + ICON.search + '<span>Buscar en ' + n + ' libros</span></button>') + '<button class="bgl" data-act="new" aria-label="Añadir libro">' + ICON.plus + '</button></div>';
   }
+  /* Móvil: el título es la categoría actual y se despliega con «Todo» y las categorías */
+  function catMenuHTML(list) {
+    var rdN = list.filter(function (b) { return b.status === 'leído'; }).length;
+    var label = state.tab === 'autores' ? 'Rankings' : catLabel(state.cat);
+    function it(v, name, n) {
+      var on = state.tab === 'biblioteca' && state.cat === v;
+      return '<li role="none"><button role="menuitem" class="tit' + (on ? ' on' : '') + '" data-act="cat" data-v="' + esc(v) + '"><span class="ck">' + (on ? ICON.check : '') + '</span><span class="tl">' + esc(name) + '</span><i>' + n + '</i></button></li>';
+    }
+    var items = it(ALL, 'Todo', state.books.length) + catNames().map(function (c) { return it(c, c, state.books.filter(function (b) { return b.cat === c; }).length); }).join('') + (unclassified().length ? it(NOCAT, 'Sin categoría', unclassified().length) : '');
+    return '<div class="tmenu"><h1><button class="h1btn" data-act="menu" aria-haspopup="true" aria-expanded="false" id="tbtn"><span>' + esc(label) + '</span>' + CHEV + '</button></h1>' +
+      '<ul class="tlist" role="menu" aria-labelledby="tbtn">' + items + '<li class="tsep" role="separator"></li>' +
+      '<li role="none"><button role="menuitem" class="tit' + (state.tab === 'autores' ? ' on' : '') + '" data-act="tab" data-v="autores"><span class="ck">' + (state.tab === 'autores' ? ICON.check : '') + '</span><span class="tl">Rankings</span></button></li>' +
+      '<li role="none"><button role="menuitem" class="tit" data-act="add-cat"><span class="ck"></span><span class="tl">Añadir categoría</span></button></li>' +
+      '<li class="tsep" role="separator"></li><li class="tlab" role="presentation">Ajustes</li>' +
+      '<li role="none"><button role="menuitemcheckbox" class="tit setrow" id="set-dark" data-act="theme" aria-checked="' + effectiveDark() + '"><span class="ck"></span><span class="tl">Modo oscuro</span><b class="sw" aria-hidden="true"></b></button></li></ul></div>' +
+      (state.tab === 'autores' ? '' : '<p class="hsub">' + n_(list.length, 'libro', 'libros') + ' · ' + rd_(rdN) + '</p>');
+  }
   function render() {
     var tabs = [['biblioteca', 'Biblioteca'], ['leyendo', 'Leyendo'], ['porleer', 'Por leer'], ['deseados', 'Deseados'], ['prestado', 'Prestado'], ['autores', 'Rankings']];
     var desk = deskMQ.matches;
     document.documentElement.classList.toggle('desk', desk);
-    if (!desk && state.cat === ALL && !state.pickedAll) state.cat = null;
+    if (!desk && ['leyendo', 'porleer', 'deseados', 'prestado'].indexOf(state.tab) > -1) { state.filter = { leyendo: 'leyendo', porleer: 'pendiente', deseados: 'deseado', prestado: 'prestado' }[state.tab]; state.tab = 'biblioteca'; }
+    if (!desk && state.tab === 'biblioteca' && !state.cat) state.cat = ALL;
     if (desk && state.tab === 'biblioteca' && !state.cat) state.cat = ALL;
     var list = visible();
     hintOn = !!state.q && list.length <= 12;
@@ -1276,14 +1303,14 @@ html:not(.desk) .stsel { width: 36px; height: 36px; padding: 0; color: transpare
 
     var body;
     if (showIndex) body = indexHTML();
-    else if (inCat && state.cat === ALL) body = allBody(list);
+    else if (inCat && (state.cat === ALL || (!desk && state.q))) body = allBody(list);
     else if (inCat) body = catBody(list);
     else if (state.tab === 'autores') body = autoresHTML();
     else if (state.tab === 'prestado') body = lentBody(list);
     else body = flatBody(list);
 
     if (loading) body = '<ul class="list"><li class="empty">Cargando tu biblioteca…</li></ul>';
-    var filtersHTML = (state.tab === 'biblioteca' && (desk || inCat || state.q)) ? filterPills() : '';
+    var filtersHTML = state.tab === 'biblioteca' ? filterPills() : '';
     var head = '', subpills = '';
     if (inCat) {
       head = (desk ? '<div class="crumbs"><button class="crumb sc" data-act="cat" data-v="">‹ Biblioteca</button></div>' : '') + '<h2 class="titled">' + esc(catLabel(state.cat)) + '</h2>' +
@@ -1310,8 +1337,8 @@ html:not(.desk) .stsel { width: 36px; height: 36px; padding: 0; color: transpare
     var mainHTML =
       '<div class="top' + (desk ? '' : ' mob') + '">' + (desk ? '<span class="lab sc">Biblioteca personal</span>' : '') + (desk
         ? '<button class="icon-btn" id="theme" data-act="theme" aria-label="Cambiar entre modo claro y oscuro"></button>'
-        : (inCat ? '<button class="sx bk" data-act="cat" data-v="" aria-label="Volver a la biblioteca">' + ICON.back + '</button>' : '<span></span>') + (state.tab === 'autores' || showIndex ? '' : viewToggleHTML())) + '</div>' + (desk ? '' : '<div class="lab sc kicker">Biblioteca personal</div>') +
-      (desk ? '' : titleMenuHTML(tabs) + '<div class="quote"><p id="quote" aria-live="off"></p></div>') +
+        : '<span></span>' + (state.tab === 'autores' || showIndex ? '' : viewToggleHTML())) + '</div>' + (desk ? '' : '<div class="lab sc kicker">Biblioteca personal</div>') +
+      (desk ? '' : catMenuHTML(list) + '<div class="quote"><p id="quote" aria-live="off"></p></div>') +
       head +
       (state.tab === 'autores' || !desk ? '' : '<div class="tools"><label class="search">' + ICON.search + '<input id="search" type="search" placeholder="Título o autor" value="' + esc(state.q) + '" autocomplete="off" aria-label="Buscar por título o autor"></label>' +
       (desk ? viewToggleHTML() + '<button class="btn sc" data-act="new">Añadir</button>' : '') + '</div>') + filtersHTML + subpills + body;
@@ -1363,8 +1390,8 @@ html:not(.desk) .stsel { width: 36px; height: 36px; padding: 0; color: transpare
   function restoreView(s) {
     if (!s) return;
     if (['biblioteca', 'leyendo', 'porleer', 'deseados', 'prestado', 'autores'].indexOf(s.tab) > -1) state.tab = s.tab;
-    if (deskMQ.matches && (s.cat === ALL || s.cat === NOCAT || (s.cat && catNames().indexOf(s.cat) > -1))) { state.cat = s.cat; state.sub = (s.sub && subsOf(s.cat).indexOf(s.sub) > -1) ? s.sub : ''; }
-    if (s.filter && (s.filter === 'todos' || STATES.indexOf(s.filter) > -1)) state.filter = s.filter;
+    if ((s.cat === ALL || s.cat === NOCAT || (s.cat && catNames().indexOf(s.cat) > -1))) { state.cat = s.cat; state.sub = (s.sub && subsOf(s.cat).indexOf(s.sub) > -1) ? s.sub : ''; }
+    if (s.filter && (s.filter === 'todos' || s.filter === 'prestado' || STATES.indexOf(s.filter) > -1)) state.filter = s.filter;
     if (s.view === 'lista' || s.view === 'grid') state.view = s.view;
   }
   var initialSettings = readLocal();
