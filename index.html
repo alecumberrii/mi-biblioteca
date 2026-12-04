@@ -1737,7 +1737,6 @@ h2 { font-size: 26px; line-height: 1.15; }
       var go = dy >= TH; y0 = null;
       if (go) {
         ind.classList.add('spin'); ind.style.opacity = 1; ind.style.transform = 'translate(-50%,50px)';
-        try { localStorage.removeItem('biblioteca.datos'); } catch (_) {}
         setTimeout(function () { location.replace(location.pathname + '?r=' + Date.now()); }, 250);
       } else paint(0);
     }
