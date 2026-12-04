@@ -691,6 +691,12 @@ html:not(.desk) body { padding-bottom: calc(110px + env(safe-area-inset-bottom, 
   .overlay:has(#sheet), #sheet.overlay { justify-content: flex-end; align-items: stretch; }
   #sheet .panel { max-width: 420px; max-height: 100%; height: 100%; border-radius: 0; box-shadow: -14px 0 40px rgba(0, 0, 0, .22); }
 }
+
+.ios .asg { margin-top: 10px; padding: 10px 14px; border-radius: 12px; background: color-mix(in srgb, var(--blue) 12%, transparent); display: flex; flex-direction: column; gap: 6px; }
+.ios .asl { font-size: 14px; font-style: italic; color: var(--gray); }
+.ios .asb { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; text-align: left; padding: 4px 0; }
+.ios .asb b { font-weight: 500; font-size: 17px; color: var(--ink); }
+.ios .asb i { font-size: 14px; color: var(--blue); white-space: nowrap; }
 </style>
 
 <div class="wrap" id="app"></div>
@@ -1501,7 +1507,7 @@ html:not(.desk) body { padding-bottom: calc(110px + env(safe-area-inset-bottom, 
       '<input type="file" id="cover-file" accept="image/*" class="visually-hidden" tabindex="-1" aria-label="Elegir portada"></div>' +
       '<div class="card fields"><div class="crow tf"><label for="f-title">Título</label><input id="f-title" data-f="title" value="' + esc(d.title) + '" placeholder="Obligatorio" autocomplete="off"></div>' +
       '<div class="crow tf"><label for="f-author">Autor</label><input id="f-author" data-f="author" value="' + esc(d.author) + '" placeholder="Opcional" autocomplete="off"></div></div></div>' +
-      '<div id="sugg">' + suggHTML(d) + '</div>' +
+      '<div id="asugg">' + authSuggHTML(d) + '</div><div id="sugg">' + suggHTML(d) + '</div>' +
       '<div class="card">' +
       '<div class="crow"><label for="f-cat">Categoría</label><select id="f-cat" data-f="cat"><option value=""' + (!d.cat ? ' selected' : '') + '>Sin categoría</option>' + catNames().map(function (g) { return '<option value="' + esc(g) + '"' + (d.cat === g ? ' selected' : '') + '>' + esc(g) + '</option>'; }).join('') + '</select></div>' +
       '<div class="crow"><label for="f-sub">Subcategoría</label><select id="f-sub" data-f="sub"' + (subsOf(d.cat).filter(Boolean).length ? '' : ' disabled') + '><option value=""' + (!d.sub ? ' selected' : '') + '>Ninguna</option>' + subsOf(d.cat).filter(Boolean).map(function (g) { return '<option value="' + esc(g) + '"' + (d.sub === g ? ' selected' : '') + '>' + esc(g) + '</option>'; }).join('') + '</select></div>' +
@@ -1525,6 +1531,38 @@ html:not(.desk) body { padding-bottom: calc(110px + env(safe-area-inset-bottom, 
       '<div class="ios-end"></div></div>';
   }
 
+  /* Autores parecidos: ayuda a escribir siempre igual el nombre de un autor */
+  function aNorm(a) { return norm(a).replace(/[^a-z0-9ñ ,]/g, ' ').replace(/\s+/g, ' ').trim(); }
+  function aTokens(a) { return aNorm(a).replace(/,/g, ' ').split(' ').filter(function (t) { return t.length > 1 && ['de', 'la', 'del', 'y', 'van', 'von', 'san', 'santa'].indexOf(t) < 0; }); }
+  function lev(a, b) {
+    if (a === b) return 0; if (Math.abs(a.length - b.length) > 2) return 3;
+    var p = [], i, j; for (j = 0; j <= b.length; j++) p[j] = j;
+    for (i = 1; i <= a.length; i++) { var prev = p[0]; p[0] = i; for (j = 1; j <= b.length; j++) { var t = p[j]; p[j] = Math.min(p[j] + 1, p[j - 1] + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1)); prev = t; } }
+    return p[b.length];
+  }
+  function similarAuthors(val) {
+    var v = String(val || '').trim(); if (aNorm(v).length < 3) return [];
+    var cnt = {}; state.books.forEach(function (b) { var a = (b.author || '').trim(); if (a) cnt[a] = (cnt[a] || 0) + 1; });
+    if (cnt[v]) return [];
+    var vt = aTokens(v), vn = vt.slice().sort().join(' '), out = [];
+    Object.keys(cnt).forEach(function (a) {
+      var at = aTokens(a), an = at.slice().sort().join(' '), why = '';
+      if (!at.length || !vt.length) return;
+      if (aNorm(a) === aNorm(v) || an === vn) why = 'mismo nombre escrito distinto';
+      else if (at.every(function (t) { return vt.indexOf(t) > -1; }) || vt.every(function (t) { return at.indexOf(t) > -1; })) why = 'parece el mismo autor';
+      else if (vn.length >= 5 && lev(vn, an) <= 2) why = 'nombre muy parecido';
+      else if (vt.length && at.length && vt.some(function (x) { return x.length >= 5 && at.some(function (y) { return y.length >= 5 && lev(x, y) <= 1; }); }) && (vt.length === 1 || at.length === 1)) why = 'nombre muy parecido';
+      if (why) out.push({ name: a, n: cnt[a], why: why });
+    });
+    out.sort(function (x, y) { return y.n - x.n; });
+    return out.slice(0, 3);
+  }
+  function authSuggHTML(d) {
+    var m = similarAuthors(d.author); if (!m.length) return '';
+    return '<div class="asg" role="status"><span class="asl">Ya existe un autor parecido:</span>' + m.map(function (x) {
+      return '<button class="asb" data-act="use-author" data-v="' + esc(x.name) + '"><b>' + esc(x.name) + '</b><i>' + x.n + (x.n === 1 ? ' libro' : ' libros') + ' · usar</i></button>';
+    }).join('') + '</div>';
+  }
   /* Color de portada del borrador (igual que en la lista) y avisos «ya lo tienes» */
   function kDraft(d) {
     var k = kOf({ id: '#draft', author: d.author });
@@ -1556,6 +1594,7 @@ html:not(.desk) body { padding-bottom: calc(110px + env(safe-area-inset-bottom, 
     var cv = document.getElementById('sh-cover');
     if (cv && !d.cover) { var ini = initials(d.author, d.title, ''); cv.textContent = ini; cv.setAttribute('data-ini', ini); cv.className = 'cover k' + kDraft(d); }
     var sg = document.getElementById('sugg'); if (sg) sg.innerHTML = suggHTML(d);
+    var ag = document.getElementById('asugg'); if (ag) ag.innerHTML = authSuggHTML(d);
   }
 
   /* Buscador de datos y portada */
@@ -1666,6 +1705,7 @@ html:not(.desk) body { padding-bottom: calc(110px + env(safe-area-inset-bottom, 
       case 'author': state.tab = 'biblioteca'; state.cat = ALL; state.sub = ''; state.q = el.dataset.v; render(); break;
       case 'sub': state.sub = el.dataset.v; render(); break;
       case 'filter': state.filter = el.dataset.v; saveSettings(); render(); break;
+      case 'use-author': if (d) { d.author = el.dataset.v; renderSheet(); } break;
       case 'view': state.view = el.dataset.v === 'grid' ? 'grid' : 'lista'; saveSettings(); render(); break;
       case 'open': openSheet(el.dataset.id); break;
       case 'new': openSheet(null); break;
