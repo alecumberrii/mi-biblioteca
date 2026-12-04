@@ -740,7 +740,12 @@ html:not(.desk) .catact { margin-top: 6px; }
 .desk .row-fg .a { font-size: 16px; font-style: italic; color: var(--gray); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .desk .row-fg .m { text-align: right; font-size: 15px; color: var(--gray); justify-content: flex-end; }
 .desk .row-fg .m > span:not(.y), .desk .row-fg .m .rate, .desk .row-fg .m .out-tag { display: none; }
-.desk .row-fg .nb { grid-column: 2 / -1; }
+.desk .row-fg .cover { grid-column: 1; grid-row: 1; }
+.desk .row-fg .t { grid-column: 2; grid-row: 1; }
+.desk .row-fg .a { grid-column: 3; grid-row: 1; }
+.desk .row-fg .m { grid-column: 4; grid-row: 1; display: block !important; min-height: 1px; }
+.desk .row-fg .st { grid-column: 5; grid-row: 1; }
+.desk .row-fg .nb, .desk .row-fg .lent { grid-column: 2 / -1; grid-row: 2; }
 .desk .row-fg .st { width: auto; justify-self: start; }
 @media (min-width: 1000px) {
   #sheet.overlay { background: transparent; pointer-events: none; }
