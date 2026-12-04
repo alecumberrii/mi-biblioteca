@@ -684,9 +684,23 @@ h2 { font-size: 26px; line-height: 1.15; }
       try { localStorage.setItem(DKEY, JSON.stringify({ books: state.books, struct: state.struct })); } catch (e) {}
     }, 800);
   }
+  /* Orden de estantería: dentro de cada categoría (y subcategoría), alfabético por autor tal como está escrito
+     («Apellido, Nombre» ordena por apellido). Con el mismo autor se respeta el orden de la hoja. Los grupos no se mueven de sitio. */
+  function sortShelf() {
+    var groups = {};
+    state.books.forEach(function (b, i) { var k = (b.cat || '') + '\u0001' + (b.sub || ''); (groups[k] = groups[k] || []).push(i); });
+    var src = state.books.slice();
+    Object.keys(groups).forEach(function (k) {
+      var idx = groups[k];
+      if (!src[idx[0]].cat) return;
+      var items = idx.map(function (i, n) { return { b: src[i], n: n, key: norm(src[i].author).replace(/[^a-z0-9, ]/g, '').replace(/\s+/g, ' ').trim() }; });
+      items.sort(function (x, y) { return x.key < y.key ? -1 : x.key > y.key ? 1 : x.n - y.n; });
+      idx.forEach(function (i, n) { state.books[i] = items[n].b; });
+    });
+  }
   function load() {
     var cc = readCache();
-    if (cc) { state.books = cc.books; state.struct = cc.struct || []; loading = false; fromCache = true; restoreView(initialSettings); }
+    if (cc) { state.books = cc.books; sortShelf(); state.struct = cc.struct || []; loading = false; fromCache = true; restoreView(initialSettings); }
     else state.books = [];
     render();
     google.script.run
@@ -694,7 +708,7 @@ h2 { font-size: 26px; line-height: 1.15; }
       .withSuccessHandler(function (r) {
         loading = false; loaded = true; fromCache = false;
         r = r || {};
-        state.books = r.books || [];
+        state.books = r.books || []; sortShelf();
         state.struct = r.struct || [];
         restoreView(initialSettings);
         if (!settingsSet && r.settings) { try { var o = JSON.parse(r.settings); applyTheme(o.theme); restoreView(o); } catch (e) {} }
@@ -1161,7 +1175,7 @@ h2 { font-size: 26px; line-height: 1.15; }
   function undoDelete() {
     if (!lastDeleted) return;
     state.books.splice(lastDeleted.index, 0, lastDeleted.book);
-    var ub = lastDeleted.book; lastDeleted = null; persist(ub); render();
+    var ub = lastDeleted.book; lastDeleted = null; sortShelf(); persist(ub); render();
     var t = document.getElementById('toast'); if (t) t.remove();
     clearTimeout(toastTimer);
   }
@@ -1367,7 +1381,7 @@ h2 { font-size: 26px; line-height: 1.15; }
       if (at < 0) state.books.forEach(function (b, i) { if (b.cat === out.cat) at = i; });
       if (at < 0) state.books.push(out); else state.books.splice(at + 1, 0, out);
     }
-    persist(out); closeSheet(); render();
+    sortShelf(); persist(out); closeSheet(); render();
   }
 
   function resizeCover(file, cb) {
