@@ -588,8 +588,9 @@ h2 { font-size: 26px; line-height: 1.15; }
 .ios .crow:has(select) select { padding-right: 18px; background: no-repeat right 1px center / 7px 14px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 14' fill='none' stroke='%23999' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 5l2.5-3L6 5M1 9l2.5 3L6 9'/%3E%3C/svg%3E"); }
 .ios .crow:has(select)::after { content: none; }
 .ios .crow select:disabled { opacity: .4; }
-.ios .crow.tf input { text-align: left; color: var(--ink); }
+.ios .crow.tf input, .ios .crow input.lft { text-align: left; text-align-last: left; color: var(--ink); }
 .ios .crow.tf { gap: 10px; }
+.ios .crow.tf { min-height: 48px; }
 .ios .crow.tf > label { width: 52px; color: var(--gray); font-size: 15px; }
 .ios .crow input::placeholder, .ios textarea::placeholder { color: color-mix(in srgb, var(--ink) 32%, transparent); }
 .ios .crow input.lft { text-align: left; color: var(--ink); }
@@ -597,11 +598,11 @@ h2 { font-size: 26px; line-height: 1.15; }
 .ios .crow.qr span { flex: 1; padding: 11px 0; font-size: 16px; line-height: 1.35; }
 .ios .crow.qr button { color: var(--gray); font-size: 22px; padding: 0 4px; }
 .ios .del { justify-content: center; color: var(--red); font-size: 17px; }
-.ios .sh { margin: 22px 0 -10px 16px; font-size: 13px; text-transform: uppercase; letter-spacing: .02em; color: var(--gray); font-family: inherit; font-style: normal; }
+.ios .sh { border: 0; padding: 0; margin: 22px 0 -10px 16px; font-size: 13px; text-transform: uppercase; letter-spacing: .02em; color: var(--gray); font-family: inherit; font-style: normal; }
 .ios .card.notes { padding: 6px 16px; }
 .ios .card.notes textarea { width: 100%; min-height: 96px; border: 0; background: transparent; color: var(--ink); font-size: 17px; line-height: 1.35; resize: none; outline: none; padding: 4px 0; }
 .ios .head { display: flex; gap: 14px; align-items: flex-start; margin-top: 16px; }
-.ios .head .cover-wrap { flex: none; width: 74px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.ios .head .cover-wrap { flex: none; width: 82px; white-space: nowrap; display: flex; flex-direction: column; align-items: center; gap: 6px; }
 .ios .head .cover { width: 66px; height: 96px; align-self: auto; min-height: 0; font-size: 26px; border-radius: 3px 7px 7px 3px; border-left-width: 5px; box-shadow: 0 4px 14px rgba(0, 0, 0, .22); }
 .ios .head .card.fields { flex: 1; min-width: 0; margin-top: 0; }
 .ios .lookup { margin-top: 10px; }
