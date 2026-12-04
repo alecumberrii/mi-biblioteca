@@ -726,6 +726,27 @@ html:not(.desk) .tmenu h1 { margin-top: 6px; }
 html:not(.desk) .hsub { margin-top: 0; }
 html:not(.desk) .pills { margin-top: 14px; }
 html:not(.desk) .catact { margin-top: 6px; }
+
+/* ===== Escritorio A: tabla con columnas, secciones por letra y ficha al lado ===== */
+.desk .dhead { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; }
+.desk .dhead .dh { min-width: 0; }
+.desk .dhead .tools { margin-top: 10px; flex: none; }
+.desk .dhead .search { flex: none; width: 250px; }
+.desk .lt { margin: 14px 0 2px; padding: 0 8px; font-size: 15px; font-style: italic; color: var(--red); }
+.desk .row-fg { display: grid; grid-template-columns: 30px minmax(0, 1fr) 210px 56px 128px; column-gap: 16px; align-items: center; padding: 5px 8px; min-height: 50px; }
+.desk .row-fg .info { display: contents; }
+.desk .row-fg .cover { width: 28px; height: 38px; align-self: center; }
+.desk .row-fg .t { font-size: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.desk .row-fg .a { font-size: 16px; font-style: italic; color: var(--gray); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.desk .row-fg .m { text-align: right; font-size: 15px; color: var(--gray); justify-content: flex-end; }
+.desk .row-fg .m > span:not(.y), .desk .row-fg .m .rate, .desk .row-fg .m .out-tag { display: none; }
+.desk .row-fg .nb { grid-column: 2 / -1; }
+.desk .row-fg .st { width: auto; justify-self: start; }
+@media (min-width: 1000px) {
+  #sheet.overlay { background: transparent; pointer-events: none; }
+  #sheet .panel { pointer-events: auto; border-left: 1px solid var(--line); }
+  html.sheet-open.desk body { padding-right: 440px; }
+}
 </style>
 
 <div class="wrap" id="app"></div>
@@ -1173,6 +1194,18 @@ html:not(.desk) .catact { margin-top: 6px; }
     }).join('');
   }
 
+  /* Escritorio: lista alfabética por autor con secciones por letra */
+  function letterBody(list) {
+    if (!list.length) return '<ul class="list"><li class="empty">Ningún libro coincide.</li></ul>';
+    var arr = list.slice().sort(function (x, y) { var a = skey(x.author) || tkey(x.title), b = skey(y.author) || tkey(y.title); return a < b ? -1 : a > b ? 1 : (tkey(x.title) < tkey(y.title) ? -1 : 1); });
+    var groups = [], cur = null;
+    arr.forEach(function (b) {
+      var k = (skey(b.author) || tkey(b.title) || '#').charAt(0).toUpperCase(); if (!/[A-ZÑ]/.test(k)) k = '#';
+      if (!cur || cur.k !== k) { cur = { k: k, items: [] }; groups.push(cur); }
+      cur.items.push(b);
+    });
+    return groups.map(function (g) { return '<div class="lt">' + g.k + '</div>' + rows(g.items, { dim: true, grid: true }); }).join('');
+  }
   function allBody(list) {
     if (!list.length) return '<ul class="list"><li class="empty">Ningún libro coincide.</li></ul>';
     return groupBy(list, 'cat').map(function (g) {
@@ -1303,6 +1336,7 @@ html:not(.desk) .catact { margin-top: 6px; }
 
     var body;
     if (showIndex) body = indexHTML();
+    else if (desk && inCat && !state.q) body = letterBody(list);
     else if (inCat && (state.cat === ALL || (!desk && state.q))) body = allBody(list);
     else if (inCat) body = catBody(list);
     else if (state.tab === 'autores') body = autoresHTML();
@@ -1339,9 +1373,9 @@ html:not(.desk) .catact { margin-top: 6px; }
         ? '<button class="icon-btn" id="theme" data-act="theme" aria-label="Cambiar entre modo claro y oscuro"></button>'
         : '<span></span>' + (state.tab === 'autores' || showIndex ? '' : viewToggleHTML())) + '</div>' + (desk ? '' : '<div class="lab sc kicker">Biblioteca personal</div>') +
       (desk ? '' : catMenuHTML(list) + '<div class="quote"><p id="quote" aria-live="off"></p></div>') +
-      head +
+      (desk && state.tab !== 'autores' ? '<div class="dhead"><div class="dh">' + head + '</div>' : head) +
       (state.tab === 'autores' || !desk ? '' : '<div class="tools"><label class="search">' + ICON.search + '<input id="search" type="search" placeholder="Título o autor" value="' + esc(state.q) + '" autocomplete="off" aria-label="Buscar por título o autor"></label>' +
-      (desk ? viewToggleHTML() + '<button class="btn sc" data-act="new">Añadir</button>' : '') + '</div>') + filtersHTML + subpills + body;
+      (desk ? viewToggleHTML() + '<button class="btn sc" data-act="new">Añadir</button>' : '') + '</div></div>') + filtersHTML + subpills + body;
     document.getElementById('app').innerHTML = desk ? '<div class="layout"><aside class="side"><div class="sbrand">' + titleMenuHTML(tabs) + '<p class="hsub">' + n_(state.books.length, 'libro', 'libros') + ' · ' + rd_(state.books.filter(function (b) { return b.status === 'leído'; }).length) + '</p></div>' + sideHTML() + '<div class="quote"><p id="quote" aria-live="off"></p></div></aside><main class="main">' + mainHTML + '</main></div>' : mainHTML + bbarHTML(searchShown, anim);
 
     paintQuote(false); paintTheme(); markSel(); writeCache();
