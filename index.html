@@ -697,6 +697,26 @@ html:not(.desk) body { padding-bottom: calc(110px + env(safe-area-inset-bottom, 
 .ios .asb { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; text-align: left; padding: 4px 0; }
 .ios .asb b { font-weight: 500; font-size: 17px; color: var(--ink); }
 .ios .asb i { font-size: 14px; color: var(--blue); white-space: nowrap; }
+
+/* ===== Escritorio (propuesta A): barra lateral con marca, cabecera de categoría y estado como símbolo ===== */
+.hsub { margin: 2px 0 0; color: var(--gray); font-style: italic; font-size: 15.5px; }
+.desk .top { display: none; }
+.desk .sbrand { padding: 6px 12px 14px; }
+.desk .sbrand .h1btn { font-size: 28px; }
+.desk .side .quote { margin: 22px 12px 0; }
+.desk .side .quote p { font-size: 14px; color: var(--gray); }
+.desk .side .lab { display: none; }
+.desk .main h2.titled { font-size: 34px; margin-top: 6px; }
+.desk .tools { margin-top: 14px; }
+.st { display: flex; align-items: center; }
+.st .sg { position: absolute; left: 4px; top: 50%; width: 19px; height: 19px; margin-top: -9.5px; pointer-events: none; color: var(--blue); }
+.st.s-pendiente .sg, .st.s-deseado .sg { color: var(--gray); }
+.stsel, .stsel.s-de-consulta, .stsel.s-deseado { border: 0 !important; background: transparent !important; color: var(--gray); font-variant-caps: normal; letter-spacing: 0; font-size: 16px; padding: 4px 8px 4px 30px; }
+.st::after { display: none !important; }
+.desk .st { width: 124px; }
+html:not(.desk) .st { width: 36px; height: 36px; }
+html:not(.desk) .st .sg { left: 8px; width: 21px; height: 21px; margin-top: -10.5px; }
+html:not(.desk) .stsel { width: 36px; height: 36px; padding: 0; color: transparent; font-size: 1px; }
 </style>
 
 <div class="wrap" id="app"></div>
@@ -1060,7 +1080,8 @@ html:not(.desk) body { padding-bottom: calc(110px + env(safe-area-inset-bottom, 
   }
 
   function statusPill(b) {
-    return '<div class="st"><select class="stsel s-' + b.status.replace(/ /g, '-') + '" data-id="' + b.id + '" aria-label="Estado de ' + esc(b.title) + '">' + STATES.map(function (s) {
+    var G = { 'leído': '<circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M7.5 12.5l3 3 6-6.5" fill="none" stroke="var(--paper)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>', 'leyendo': '<circle cx="12" cy="12" r="9.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.8a9.2 9.2 0 0 1 0 18.4z" fill="currentColor"/>', 'pendiente': '<circle cx="12" cy="12" r="9.2" fill="none" stroke="currentColor" stroke-width="1.8"/>', 'de consulta': '<rect x="4" y="4" width="16" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/>', 'deseado': '<circle cx="12" cy="12" r="9.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-dasharray="3 3"/>' };
+    return '<div class="st s-' + b.status.replace(/ /g, '-') + '"><svg class="sg" viewBox="0 0 24 24" aria-hidden="true">' + (G[b.status] || G.pendiente) + '</svg><select class="stsel s-' + b.status.replace(/ /g, '-') + '" data-id="' + b.id + '" aria-label="Estado de ' + esc(b.title) + '">' + STATES.map(function (s) {
       return '<option value="' + s + '"' + (b.status === s ? ' selected' : '') + '>' + cap(s) + '</option>';
     }).join('') + '</select></div>';
   }
@@ -1214,7 +1235,7 @@ html:not(.desk) body { padding-bottom: calc(110px + env(safe-area-inset-bottom, 
     function item(v, name, list) {
       var on = state.tab === 'biblioteca' && state.cat === v;
       var rd = list.filter(function (b) { return b.status === 'leído'; }).length;
-      return '<li><button class="sbtn' + (on ? ' on' : '') + '" data-act="cat" data-v="' + esc(v) + '"><span class="sn">' + (iconoHTML(v) || '<span class="ci sp"></span>') + '<span>' + esc(name) + '</span></span><span class="sk">' + rd + '/' + list.length + '</span></button></li>';
+      return '<li><button class="sbtn' + (on ? ' on' : '') + '" data-act="cat" data-v="' + esc(v) + '"><span class="sn">' + (iconoHTML(v) || '<span class="ci sp"></span>') + '<span>' + esc(name) + '</span></span><span class="sk">' + list.length + '</span></button></li>';
     }
     return '<div class="lab sc">Estantería</div><ul class="sidel">' + item(ALL, 'Todo', state.books) + catNames().map(function (c) {
       return item(c, c, state.books.filter(function (b) { return b.cat === c; }));
@@ -1275,6 +1296,12 @@ html:not(.desk) body { padding-bottom: calc(110px + env(safe-area-inset-bottom, 
       }
     }
 
+    if (desk) {
+      var rdN = list.filter(function (b) { return b.status === 'leído'; }).length, lentN = list.filter(function (b) { return b.lent; }).length;
+      var hsub = '<p class="hsub">' + n_(list.length, 'libro', 'libros') + ' · ' + rd_(rdN) + (lentN ? ' · ' + n_(lentN, 'prestado', 'prestados') : '') + '</p>';
+      if (inCat) head = head.replace('</h2>', '</h2>' + hsub);
+      else if (state.tab !== 'autores') head = '<h2 class="titled">' + esc((tabs.filter(function (t) { return t[0] === state.tab; })[0] || tabs[0])[1]) + '</h2>' + hsub;
+    }
     var searchShown = !desk && state.tab !== 'autores' && (state.searchOpen || state.q !== '');
     var anim = state.anim; state.anim = false;
     var active = document.activeElement, keepSearch = active && active.id === 'search';
@@ -1284,12 +1311,11 @@ html:not(.desk) body { padding-bottom: calc(110px + env(safe-area-inset-bottom, 
       '<div class="top' + (desk ? '' : ' mob') + '">' + (desk ? '<span class="lab sc">Biblioteca personal</span>' : '') + (desk
         ? '<button class="icon-btn" id="theme" data-act="theme" aria-label="Cambiar entre modo claro y oscuro"></button>'
         : (inCat ? '<button class="sx bk" data-act="cat" data-v="" aria-label="Volver a la biblioteca">' + ICON.back + '</button>' : '<span></span>') + (state.tab === 'autores' || showIndex ? '' : viewToggleHTML())) + '</div>' + (desk ? '' : '<div class="lab sc kicker">Biblioteca personal</div>') +
-      titleMenuHTML(tabs) +
-      '<div class="quote"><p id="quote" aria-live="off"></p></div>' +
+      (desk ? '' : titleMenuHTML(tabs) + '<div class="quote"><p id="quote" aria-live="off"></p></div>') +
       head +
       (state.tab === 'autores' || !desk ? '' : '<div class="tools"><label class="search">' + ICON.search + '<input id="search" type="search" placeholder="Título o autor" value="' + esc(state.q) + '" autocomplete="off" aria-label="Buscar por título o autor"></label>' +
       (desk ? viewToggleHTML() + '<button class="btn sc" data-act="new">Añadir</button>' : '') + '</div>') + filtersHTML + subpills + body;
-    document.getElementById('app').innerHTML = desk ? '<div class="layout"><aside class="side">' + sideHTML() + '</aside><main class="main">' + mainHTML + '</main></div>' : mainHTML + bbarHTML(searchShown, anim);
+    document.getElementById('app').innerHTML = desk ? '<div class="layout"><aside class="side"><div class="sbrand">' + titleMenuHTML(tabs) + '<p class="hsub">' + n_(state.books.length, 'libro', 'libros') + ' · ' + rd_(state.books.filter(function (b) { return b.status === 'leído'; }).length) + '</p></div>' + sideHTML() + '<div class="quote"><p id="quote" aria-live="off"></p></div></aside><main class="main">' + mainHTML + '</main></div>' : mainHTML + bbarHTML(searchShown, anim);
 
     paintQuote(false); paintTheme(); markSel(); writeCache();
     if (state.focusSearch) { state.focusSearch = false; keepSearch = true; selStart = state.q.length; }
@@ -1543,11 +1569,10 @@ html:not(.desk) body { padding-bottom: calc(110px + env(safe-area-inset-bottom, 
   function similarAuthors(val) {
     var v = String(val || '').trim(); if (aNorm(v).length < 3) return [];
     var cnt = {}; state.books.forEach(function (b) { var a = (b.author || '').trim(); if (a) cnt[a] = (cnt[a] || 0) + 1; });
-    if (cnt[v]) return [];
     var vt = aTokens(v), vn = vt.slice().sort().join(' '), out = [];
     Object.keys(cnt).forEach(function (a) {
       var at = aTokens(a), an = at.slice().sort().join(' '), why = '';
-      if (!at.length || !vt.length) return;
+      if (!at.length || !vt.length || a === v) return;
       if (aNorm(a) === aNorm(v) || an === vn) why = 'mismo nombre escrito distinto';
       else if (at.every(function (t) { return vt.indexOf(t) > -1; }) || vt.every(function (t) { return at.indexOf(t) > -1; })) why = 'parece el mismo autor';
       else if (vn.length >= 5 && lev(vn, an) <= 2) why = 'nombre muy parecido';
