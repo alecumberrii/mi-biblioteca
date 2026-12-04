@@ -1410,13 +1410,13 @@ h2 { font-size: 26px; line-height: 1.15; }
     document.documentElement.classList.add('sheet-open');
     var layer = document.getElementById('layer'), o = document.getElementById('sheet');
     if (!o) { o = document.createElement('div'); o.id = 'sheet'; o.className = 'overlay'; layer.appendChild(o); }
-    var cov = d.cover ? '<img src="' + esc(d.cover) + '" alt="" referrerpolicy="no-referrer">' : esc(initials(d.author, d.title, '·'));
+    var cov = d.cover ? '<img src="' + esc(d.cover) + '" alt="" referrerpolicy="no-referrer">' : esc(initials(d.author, d.title, ''));
     var SL = { 'de consulta': 'Consulta' };
     o.innerHTML = '<div class="panel ios" role="dialog" aria-modal="true" aria-label="' + (d.id ? 'Editar libro' : 'Nuevo libro') + '">' +
       '<div class="grab" aria-hidden="true"></div>' +
       '<div class="nav"><button class="nb" data-act="close">Cancelar</button><h2>' + (d.id ? 'Editar libro' : 'Nuevo libro') + '</h2><button class="nb strong" data-act="save">' + (d.dup ? 'Añadir' : 'Guardar') + '</button></div>' +
       dupWarnHTML(d) + lookupHTML(d) +
-      '<div class="head"><div class="cover-wrap"><div class="cover k' + kDraft(d) + '" id="sh-cover" data-ini="' + esc(initials(d.author, d.title, '·')) + '">' + cov + '</div>' +
+      '<div class="head"><div class="cover-wrap"><div class="cover k' + kDraft(d) + '" id="sh-cover" data-ini="' + esc(initials(d.author, d.title, '')) + '">' + cov + '</div>' +
       '<button class="link" data-act="cover-pick">' + (d.cover ? 'Cambiar' : 'Añadir portada') + '</button>' + (d.cover ? '<button class="link g" data-act="cover-clear">Quitar</button>' : '') +
       '<input type="file" id="cover-file" accept="image/*" class="visually-hidden" tabindex="-1" aria-label="Elegir portada"></div>' +
       '<div class="card fields"><div class="crow tf"><label for="f-title">Título</label><input id="f-title" data-f="title" value="' + esc(d.title) + '" placeholder="Obligatorio" autocomplete="off"></div>' +
@@ -1474,7 +1474,7 @@ h2 { font-size: 26px; line-height: 1.15; }
   function liveSheet() {
     var d = state.draft; if (!d) return;
     var cv = document.getElementById('sh-cover');
-    if (cv && !d.cover) { var ini = initials(d.author, d.title, '·'); cv.textContent = ini; cv.setAttribute('data-ini', ini); cv.className = 'cover k' + kDraft(d); }
+    if (cv && !d.cover) { var ini = initials(d.author, d.title, ''); cv.textContent = ini; cv.setAttribute('data-ini', ini); cv.className = 'cover k' + kDraft(d); }
     var sg = document.getElementById('sugg'); if (sg) sg.innerHTML = suggHTML(d);
   }
 
