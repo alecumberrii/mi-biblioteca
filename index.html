@@ -960,8 +960,6 @@ html:not(.desk) .catact { margin-top: 6px; }
         restoreView(initialSettings);
         if (!settingsSet && r.settings) { try { var o = JSON.parse(r.settings); applyTheme(o.theme); restoreView(o); } catch (e) {} }
         render();
-        var late = state.books.filter(isLate).length;
-        if (late) toast(late === 1 ? 'Hay 1 libro prestado desde hace más de 3 meses.' : 'Hay ' + late + ' libros prestados desde hace más de 3 meses.');
       }).getInit();
   }
   function save() {}
