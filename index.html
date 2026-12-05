@@ -1302,7 +1302,7 @@ html:not(.desk) .catact { margin-top: 6px; }
         var n = tabCount(t[0]);
         return '<li role="none"><button role="menuitem" class="tit' + (state.tab === t[0] ? ' on' : '') + '" data-act="tab" data-v="' + t[0] + '"><span class="ck">' + (state.tab === t[0] ? ICON.check : '') + '</span><span class="tl">' + (t[0] === 'biblioteca' ? 'Mi biblioteca' : t[1]) + '</span>' + (n !== '' ? '<i>' + n + '</i>' : '') + '</button></li>';
       }).join('') + '<li class="tsep" role="separator"></li><li class="tlab" role="presentation">Ajustes</li>' +
-      '<li role="none"><button role="menuitemcheckbox" class="tit setrow" id="set-dark" data-act="theme" aria-checked="' + effectiveDark() + '"><span class="ck"></span><span class="tl">Modo oscuro</span><b class="sw" aria-hidden="true"></b></button></li></ul></div>';
+      '<li role="none"><button role="menuitem" class="tit" data-act="covers"><span class="ck"></span><span class="tl">Buscar portadas</span></button></li>' + '<li role="none"><button role="menuitemcheckbox" class="tit setrow" id="set-dark" data-act="theme" aria-checked="' + effectiveDark() + '"><span class="ck"></span><span class="tl">Modo oscuro</span><b class="sw" aria-hidden="true"></b></button></li></ul></div>';
   }
   function closeTMenu() { var m = document.querySelector('.tmenu.open'); if (m) { m.classList.remove('open'); var b = m.querySelector('.h1btn'); if (b) b.setAttribute('aria-expanded', 'false'); } }
   function viewToggleHTML() {
@@ -1328,7 +1328,7 @@ html:not(.desk) .catact { margin-top: 6px; }
       '<li role="none"><button role="menuitem" class="tit' + (state.tab === 'autores' ? ' on' : '') + '" data-act="tab" data-v="autores"><span class="ck">' + (state.tab === 'autores' ? ICON.check : '') + '</span><span class="tl">Rankings</span></button></li>' +
       '<li role="none"><button role="menuitem" class="tit" data-act="add-cat"><span class="ck"></span><span class="tl">Añadir categoría</span></button></li>' +
       '<li class="tsep" role="separator"></li><li class="tlab" role="presentation">Ajustes</li>' +
-      '<li role="none"><button role="menuitemcheckbox" class="tit setrow" id="set-dark" data-act="theme" aria-checked="' + effectiveDark() + '"><span class="ck"></span><span class="tl">Modo oscuro</span><b class="sw" aria-hidden="true"></b></button></li></ul></div>' +
+      '<li role="none"><button role="menuitem" class="tit" data-act="covers"><span class="ck"></span><span class="tl">Buscar portadas</span></button></li>' + '<li role="none"><button role="menuitemcheckbox" class="tit setrow" id="set-dark" data-act="theme" aria-checked="' + effectiveDark() + '"><span class="ck"></span><span class="tl">Modo oscuro</span><b class="sw" aria-hidden="true"></b></button></li></ul></div>' +
       (state.tab === 'autores' ? '' : '<p class="hsub">' + n_(list.length, 'libro', 'libros') + ' · ' + rd_(rdN) + '</p>');
   }
   function render() {
@@ -1442,6 +1442,48 @@ html:not(.desk) .catact { margin-top: 6px; }
   applyTheme(initialSettings.theme); /* claro por defecto, aunque el sistema esté en modo oscuro */
 
   /* ---------- Aviso con deshacer ---------- */
+
+  /* Portadas: busca en Google Books (edición en español, editorial más probable) las que faltan */
+  var PUBPREF = { kapuscinski: 'anagrama', murakami: 'tusquets', hemingway: 'debolsillo', orwell: 'destino', byung: 'herder', delibes: 'destino', saramago: 'alfaguara', 'garcía márquez': 'debolsillo', krakauer: 'libros del k.o', tolkien: 'minotauro', arendt: 'lumen', gombrich: 'debate', frankl: 'herder', tolstoi: 'acantilado', dostoievski: 'alianza', kafka: 'alianza', unamuno: 'alianza', camus: 'alianza', hesse: 'alianza', zweig: 'acantilado', levi: 'muchnik', 'saint-exup': 'salamandra', ende: 'alfaguara', rand: 'deusto', nietzsche: 'alianza', 'platón': 'gredos', 'aristóteles': 'gredos', cervantes: 'cátedra', huxley: 'edhasa', ratzinger: 'encuentro', benedicto: 'encuentro', allende: 'plaza', austen: 'alba', coelho: 'planeta', 'cortázar': 'alfaguara', follett: 'debolsillo', tamaro: 'seix', fromm: 'paidós', kahneman: 'debate', chomsky: 'ariel', marx: 'alianza', kant: 'alianza', descartes: 'alianza', rousseau: 'alianza' };
+  var PUBBIG = ['anagrama', 'alianza', 'tusquets', 'acantilado', 'debolsillo', 'random house', 'penguin', 'planeta', 'alfaguara', 'destino', 'seix barral', 'herder', 'salamandra', 'siruela', 'cátedra', 'austral', 'espasa', 'taurus', 'paidós', 'debate', 'ariel', 'gredos', 'nórdica', 'minotauro', 'edhasa', 'booket', 'lumen', 'plaza', 'rialp', 'trotta', 'deusto', 'encuentro'];
+  function coverNorm(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9 ]/g, ' '); }
+  function coverToks(s) { return coverNorm(s).split(/\s+/).filter(function (w) { return w.length > 2; }); }
+  async function findCover(b) {
+    var sur = (b.author || '').split(',')[0].trim();
+    var q = 'intitle:' + b.title + (sur ? ' inauthor:' + sur : '');
+    var r = await fetch('https://www.googleapis.com/books/v1/volumes?maxResults=20&printType=books&langRestrict=es&q=' + encodeURIComponent(q));
+    if (r.status === 429) throw new Error('limit');
+    if (!r.ok) return '';
+    var j = await r.json(), tt = coverToks(b.title), best = '', bs = -1;
+    var al = (b.author || '').toLowerCase(), pk = '';
+    Object.keys(PUBPREF).forEach(function (k) { if (!pk && al.indexOf(k) > -1) pk = PUBPREF[k]; });
+    (j.items || []).forEach(function (it) {
+      var v = it.volumeInfo || {}, il = v.imageLinks || {}, u = il.thumbnail || il.smallThumbnail;
+      if (!u) return;
+      var have = coverToks(v.title), hit = tt.filter(function (w) { return have.indexOf(w) > -1; }).length / Math.max(1, tt.length);
+      if (hit < 0.6) return;
+      var pub = String(v.publisher || '').toLowerCase();
+      var sc = hit + (pk && pub.indexOf(pk) > -1 ? 3 : 0) + (PUBBIG.some(function (k) { return pub.indexOf(k) > -1; }) ? 1 : 0) + (v.language === 'es' ? .5 : 0);
+      if (sc > bs) { bs = sc; best = u; }
+    });
+    return best ? best.replace(/^http:/, 'https:').replace('&edge=curl', '') : '';
+  }
+  var coversBusy = false;
+  async function autoCovers() {
+    if (coversBusy) return; coversBusy = true;
+    var todo = state.books.filter(function (b) { return !b.cover && !b.nocover; }), ok = 0, n = 0;
+    try {
+      for (var i = 0; i < todo.length; i++) {
+        var b = todo[i]; n++;
+        toast('Buscando portadas… ' + n + '/' + todo.length + (ok ? ' · ' + ok + ' halladas' : ''));
+        var u = ''; try { u = await findCover(b); } catch (e) { if (e.message === 'limit') { toast('Google Books pide una pausa. Reintenta en unos minutos (' + ok + ' halladas).'); coversBusy = false; render(); return; } }
+        if (u) { b.cover = u; ok++; persist(b); if (ok % 8 === 0) render(); }
+        await new Promise(function (res) { setTimeout(res, 450); });
+      }
+    } catch (e) {}
+    coversBusy = false; render(); writeCache();
+    toast(ok + ' portadas añadidas' + (todo.length - ok ? ' · ' + (todo.length - ok) + ' sin resultado' : ''));
+  }
   function toast(msg, undo) {
     var layer = document.getElementById('layer'), old = document.getElementById('toast');
     if (old) old.remove();
@@ -1806,6 +1848,7 @@ html:not(.desk) .catact { margin-top: 6px; }
       case 'open': openSheet(el.dataset.id); break;
       case 'new': openSheet(null); break;
       case 'theme': toggleTheme(); break;
+      case 'covers': autoCovers(); break;
       case 'search-toggle':
         if (state.searchOpen || state.q !== '') { state.searchOpen = false; state.q = ''; }
         else { state.searchOpen = true; state.focusSearch = true; }
