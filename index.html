@@ -851,7 +851,32 @@ html:not(.desk) .catact { margin-top: 6px; }
   var ALL = '__todo__';
   var NOCAT = '__sin__';
   function catLabel(v) { return v === ALL ? 'Todo' : v === NOCAT ? 'Sin categoría' : v; }
-  function unclassified() { return state.books.filter(function (b) { return !b.cat; }); }
+
+  /* Bibliotecas: cada libro lleva su biblioteca (columna «biblioteca»); sin valor = la primera */
+  var libOK = false;
+  state.libs = ['Mendillorri']; state.lib = 'Mendillorri';
+  function libOf(b) { return b.lib || state.libs[0]; }
+  function lb() { return state.books.filter(function (b) { return libOf(b) === state.lib; }); }
+  function syncLibs() {
+    state.books.forEach(function (b) { if (b.lib && state.libs.indexOf(b.lib) < 0) state.libs.push(b.lib); });
+    if (state.libs.indexOf(state.lib) < 0) state.lib = state.libs[0];
+  }
+  function libCount(name) { return state.books.filter(function (b) { return libOf(b) === name; }).length; }
+  function libNeed() { if (libOK) return false; toast('Falta actualizar el script de Google para usar varias bibliotecas.'); return true; }
+  function libSwitch(name) { state.lib = name; state.cat = ALL; state.sub = ''; state.q = ''; state.filter = 'todos'; state.tab = 'biblioteca'; saveSettings(); render(); }
+  function libMenuHTML() {
+    var h = '<li class="tsep" role="separator"></li><li class="tlab" role="presentation">Bibliotecas</li>';
+    state.libs.forEach(function (n) {
+      var on = n === state.lib;
+      h += '<li role="none"><button role="menuitem" class="tit' + (on ? ' on' : '') + '" data-act="lib" data-v="' + esc(n) + '"><span class="ck">' + (on ? ICON.check : '') + '</span><span class="tl">' + esc(n) + '</span><i>' + libCount(n) + '</i></button></li>';
+    });
+    h += '<li role="none"><button role="menuitem" class="tit" data-act="lib-new"><span class="ck"></span><span class="tl">Nueva biblioteca…</span></button></li>';
+    h += '<li role="none"><button role="menuitem" class="tit" data-act="lib-ren"><span class="ck"></span><span class="tl">Renombrar «' + esc(state.lib) + '»</span></button></li>';
+    state.libs.forEach(function (n) { if (n !== state.lib && libCount(n)) h += '<li role="none"><button role="menuitem" class="tit" data-act="lib-pull" data-v="' + esc(n) + '"><span class="ck"></span><span class="tl">Traer aquí los libros de «' + esc(n) + '»</span></button></li>'; });
+    if (state.libs.length > 1 && !libCount(state.lib)) h += '<li role="none"><button role="menuitem" class="tit" data-act="lib-del"><span class="ck"></span><span class="tl">Eliminar «' + esc(state.lib) + '» (vacía)</span></button></li>';
+    return h;
+  }
+  function unclassified() { return lb().filter(function (b) { return !b.cat; }); }
   var CONSULTA_SUBS = ['Sagrada Escritura', 'Liturgia', 'Magisterio'];
   var KEY = 'biblioteca.v2';
 
@@ -955,7 +980,7 @@ html:not(.desk) .catact { margin-top: 6px; }
       .withSuccessHandler(function (r) {
         loading = false; loaded = true; fromCache = false;
         r = r || {};
-        state.books = r.books || []; sortShelf();
+        state.books = r.books || []; sortShelf(); libOK = !state.books.length || ('lib' in state.books[0]);
         state.struct = r.struct || [];
         restoreView(initialSettings);
         if (!settingsSet && r.settings) { try { var o = JSON.parse(r.settings); applyTheme(o.theme); restoreView(o); } catch (e) {} }
@@ -1024,6 +1049,7 @@ html:not(.desk) .catact { margin-top: 6px; }
   function visible() {
     var q = norm(state.q), inCat = state.tab === 'biblioteca' && state.cat;
     return state.books.filter(function (b) {
+      if (libOf(b) !== state.lib) return false;
       if (q && norm(b.title + ' ' + b.author).indexOf(q) < 0) return false;
       if (state.tab === 'leyendo') return b.status === 'leyendo';
       if (state.tab === 'porleer') return b.status === 'pendiente';
@@ -1040,14 +1066,14 @@ html:not(.desk) .catact { margin-top: 6px; }
   function catNames() {
     var out = [];
     state.struct.forEach(function (p) { if (p[0] && out.indexOf(p[0]) < 0) out.push(p[0]); });
-    state.books.forEach(function (b) { if (b.cat && out.indexOf(b.cat) < 0) out.push(b.cat); });
+    lb().forEach(function (b) { if (b.cat && out.indexOf(b.cat) < 0) out.push(b.cat); });
     return out;
   }
   function subsOf(cat) {
     var out = [];
     if (!cat) return out;
     state.struct.forEach(function (p) { if (p[0] === cat && p[1] && out.indexOf(p[1]) < 0) out.push(p[1]); });
-    state.books.forEach(function (b) { if (b.cat === cat && b.sub && out.indexOf(b.sub) < 0) out.push(b.sub); });
+    lb().forEach(function (b) { if (b.cat === cat && b.sub && out.indexOf(b.sub) < 0) out.push(b.sub); });
     return out;
   }
   function groupBy(list, key) {
@@ -1182,7 +1208,7 @@ html:not(.desk) .catact { margin-top: 6px; }
   function indexHTML() {
     function meta(list) { return '<span class="meta sc">' + n_(list.length, 'libro', 'libros') + ' · ' + rd_(list.filter(function (b) { return b.status === 'leído'; }).length) + '</span>'; }
     return '<div class="sh"><span class="lab sc">Estantería</span><span class="cnt sc">' + n_(catNames().length, 'categoría', 'categorías') + '</span></div><ul class="shelves"><li><button class="shelf" data-act="cat" data-v="' + ALL + '">' + iconoHTML(ALL) + '<span class="n1">Todo</span>' + meta(state.books) + '<span class="go" aria-hidden="true">›</span></button></li>' + catNames().map(function (c) {
-      return '<li><button class="shelf" data-act="cat" data-v="' + esc(c) + '">' + iconoHTML(c) + '<span class="n1">' + esc(c) + '</span>' + meta(state.books.filter(function (b) { return b.cat === c; })) + '<span class="go" aria-hidden="true">›</span></button></li>';
+      return '<li><button class="shelf" data-act="cat" data-v="' + esc(c) + '">' + iconoHTML(c) + '<span class="n1">' + esc(c) + '</span>' + meta(lb().filter(function (b) { return b.cat === c; })) + '<span class="go" aria-hidden="true">›</span></button></li>';
     }).join('') + (unclassified().length ? '<li><button class="shelf" data-act="cat" data-v="' + NOCAT + '"><span class="n1">Sin categoría</span>' + meta(unclassified()) + '<span class="go" aria-hidden="true">›</span></button></li>' : '') + '<li><button class="shelf add" data-act="add-cat"><span class="n1">+ Añadir categoría</span></button></li></ul>';
   }
 
@@ -1237,7 +1263,7 @@ html:not(.desk) .catact { margin-top: 6px; }
   /* ---------- Ranking de autores ---------- */
   function authorRank() {
     var m = {}, o = [];
-    state.books.forEach(function (b) {
+    lb().forEach(function (b) {
       var a = (b.author || '').trim(); if (!a) return;
       var k = norm(a);
       if (!m[k]) { m[k] = { name: a, n: 0, r: 0 }; o.push(m[k]); }
@@ -1250,8 +1276,8 @@ html:not(.desk) .catact { margin-top: 6px; }
   function autoresHTML() {
     var r = authorRank(), top = r.slice(0, 15), max = top.length ? top[0].n : 1;
     var multi = r.filter(function (x) { return x.n > 1; }).length;
-    var read = state.books.filter(function (b) { return b.status === 'leído'; }).length;
-    return '<div class="kpis"><div class="kpi"><b>' + state.books.length + '</b><span class="sc">libros</span></div><div class="kpi"><b>' + r.length + '</b><span class="sc">autores</span></div><div class="kpi"><b>' + read + '</b><span class="sc">leídos</span></div></div>' +
+    var read = lb().filter(function (b) { return b.status === 'leído'; }).length;
+    return '<div class="kpis"><div class="kpi"><b>' + lb().length + '</b><span class="sc">libros</span></div><div class="kpi"><b>' + r.length + '</b><span class="sc">autores</span></div><div class="kpi"><b>' + read + '</b><span class="sc">leídos</span></div></div>' +
       '<div class="sh"><span class="lab sc">Autores favoritos</span><span class="cnt sc">top ' + top.length + '</span></div>' +
       '<p class="note">Por número de libros en tu biblioteca. ' + n_(multi, 'autor tiene', 'autores tienen') + ' más de uno. Toca un autor para ver sus libros.</p>' +
       '<ol class="rank">' + top.map(function (x, i) {
@@ -1260,7 +1286,7 @@ html:not(.desk) .catact { margin-top: 6px; }
   }
   function generosHTML() {
     var m = {}, o = [];
-    state.books.forEach(function (b) {
+    lb().forEach(function (b) {
       if (!b.cat) return;
       if (!m[b.cat]) { m[b.cat] = { name: b.cat, n: 0, t: 0 }; o.push(m[b.cat]); }
       m[b.cat].t++; if (b.status === 'leído') m[b.cat].n++;
@@ -1276,7 +1302,7 @@ html:not(.desk) .catact { margin-top: 6px; }
 
   function tabCount(k) {
     if (k === 'autores') return '';
-    return state.books.filter(function (b) { return k === 'biblioteca' ? true : k === 'leyendo' ? b.status === 'leyendo' : k === 'porleer' ? b.status === 'pendiente' : k === 'deseados' ? b.status === 'deseado' : !!b.lent; }).length;
+    return lb().filter(function (b) { return k === 'biblioteca' ? true : k === 'leyendo' ? b.status === 'leyendo' : k === 'porleer' ? b.status === 'pendiente' : k === 'deseados' ? b.status === 'deseado' : !!b.lent; }).length;
   }
   function filterPills() {
     return '<div class="pills" role="group" aria-label="Filtrar por estado">' + ['todos'].concat(STATES).concat(['prestado']).map(function (st) {
@@ -1289,8 +1315,8 @@ html:not(.desk) .catact { margin-top: 6px; }
       var rd = list.filter(function (b) { return b.status === 'leído'; }).length;
       return '<li><button class="sbtn' + (on ? ' on' : '') + '" data-act="cat" data-v="' + esc(v) + '"><span class="sn">' + (iconoHTML(v) || '<span class="ci sp"></span>') + '<span>' + esc(name) + '</span></span><span class="sk">' + list.length + '</span></button></li>';
     }
-    return '<div class="lab sc">Estantería</div><ul class="sidel">' + item(ALL, 'Todo', state.books) + catNames().map(function (c) {
-      return item(c, c, state.books.filter(function (b) { return b.cat === c; }));
+    return '<div class="lab sc">Estantería</div><ul class="sidel">' + item(ALL, 'Todo', lb()) + catNames().map(function (c) {
+      return item(c, c, lb().filter(function (b) { return b.cat === c; }));
     }).join('') + (unclassified().length ? item(NOCAT, 'Sin categoría', unclassified()) : '') + '<li><button class="sbtn add" data-act="add-cat"><span class="sn">+ Añadir categoría</span></button></li></ul><p class="note">Atajos: / buscar, n libro nuevo, Esc cerrar.</p>';
   }
   /* El título hace de menú: «Mi biblioteca» se despliega con las secciones y cambia al elegir una */
@@ -1301,7 +1327,7 @@ html:not(.desk) .catact { margin-top: 6px; }
       '<ul class="tlist" role="menu" aria-labelledby="tbtn">' + tabs.map(function (t) {
         var n = tabCount(t[0]);
         return '<li role="none"><button role="menuitem" class="tit' + (state.tab === t[0] ? ' on' : '') + '" data-act="tab" data-v="' + t[0] + '"><span class="ck">' + (state.tab === t[0] ? ICON.check : '') + '</span><span class="tl">' + (t[0] === 'biblioteca' ? 'Mi biblioteca' : t[1]) + '</span>' + (n !== '' ? '<i>' + n + '</i>' : '') + '</button></li>';
-      }).join('') + '<li class="tsep" role="separator"></li><li class="tlab" role="presentation">Ajustes</li>' +
+      }).join('') + libMenuHTML() + '<li class="tsep" role="separator"></li><li class="tlab" role="presentation">Ajustes</li>' +
       '<li role="none"><button role="menuitem" class="tit" data-act="covers"><span class="ck"></span><span class="tl">Buscar portadas</span></button></li>' + '<li role="none"><button role="menuitemcheckbox" class="tit setrow" id="set-dark" data-act="theme" aria-checked="' + effectiveDark() + '"><span class="ck"></span><span class="tl">Modo oscuro</span><b class="sw" aria-hidden="true"></b></button></li></ul></div>';
   }
   function closeTMenu() { var m = document.querySelector('.tmenu.open'); if (m) { m.classList.remove('open'); var b = m.querySelector('.h1btn'); if (b) b.setAttribute('aria-expanded', 'false'); } }
@@ -1310,7 +1336,7 @@ html:not(.desk) .catact { margin-top: 6px; }
     return '<div class="vtog" role="group" aria-label="Vista"><button data-act="view" data-v="lista" aria-pressed="' + (m === 'lista') + '" aria-label="Lista">' + ICON.vlist + '</button><button data-act="view" data-v="grid" aria-pressed="' + (m === 'grid') + '" aria-label="Estantería">' + ICON.vgrid + '</button></div>';
   }
   function bbarHTML(searchShown, anim) {
-    var n = state.books.length;
+    var n = lb().length;
     if (searchShown) return '<div class="bbar' + (anim ? ' enter' : '') + '" role="search"><label class="bsearch">' + ICON.search + '<input id="search" type="search" placeholder="Buscar en ' + n + ' libros" value="' + esc(state.q) + '" autocomplete="off" autocapitalize="off" enterkeyhint="search" aria-label="Buscar por título o autor"></label><button class="bgl" data-act="search-toggle" aria-label="Cerrar búsqueda">' + ICON.xmark + '</button></div>';
     return '<div class="bbar" role="toolbar" aria-label="Acciones">' + (state.tab === 'autores' ? '<span class="bsp"></span>' : '<button class="bsearch fake" data-act="search-toggle" aria-label="Buscar">' + ICON.search + '<span>Buscar en ' + n + ' libros</span></button>') + '<button class="bgl" data-act="new" aria-label="Añadir libro">' + ICON.plus + '</button></div>';
   }
@@ -1322,14 +1348,14 @@ html:not(.desk) .catact { margin-top: 6px; }
       var on = state.tab === 'biblioteca' && state.cat === v;
       return '<li role="none"><button role="menuitem" class="tit' + (on ? ' on' : '') + '" data-act="cat" data-v="' + esc(v) + '"><span class="ck">' + (on ? ICON.check : '') + '</span><span class="tl">' + esc(name) + '</span><i>' + n + '</i></button></li>';
     }
-    var items = it(ALL, 'Todo', state.books.length) + catNames().map(function (c) { return it(c, c, state.books.filter(function (b) { return b.cat === c; }).length); }).join('') + (unclassified().length ? it(NOCAT, 'Sin categoría', unclassified().length) : '');
+    var items = it(ALL, 'Todo', lb().length) + catNames().map(function (c) { return it(c, c, lb().filter(function (b) { return b.cat === c; }).length); }).join('') + (unclassified().length ? it(NOCAT, 'Sin categoría', unclassified().length) : '');
     return '<div class="tmenu"><h1><button class="h1btn" data-act="menu" aria-haspopup="true" aria-expanded="false" id="tbtn"><span>' + esc(label) + '</span>' + CHEV + '</button></h1>' +
       '<ul class="tlist" role="menu" aria-labelledby="tbtn">' + items + '<li class="tsep" role="separator"></li>' +
       '<li role="none"><button role="menuitem" class="tit' + (state.tab === 'autores' ? ' on' : '') + '" data-act="tab" data-v="autores"><span class="ck">' + (state.tab === 'autores' ? ICON.check : '') + '</span><span class="tl">Rankings</span></button></li>' +
       '<li role="none"><button role="menuitem" class="tit" data-act="add-cat"><span class="ck"></span><span class="tl">Añadir categoría</span></button></li>' +
-      '<li class="tsep" role="separator"></li><li class="tlab" role="presentation">Ajustes</li>' +
+      libMenuHTML() + '<li class="tsep" role="separator"></li><li class="tlab" role="presentation">Ajustes</li>' +
       '<li role="none"><button role="menuitem" class="tit" data-act="covers"><span class="ck"></span><span class="tl">Buscar portadas</span></button></li>' + '<li role="none"><button role="menuitemcheckbox" class="tit setrow" id="set-dark" data-act="theme" aria-checked="' + effectiveDark() + '"><span class="ck"></span><span class="tl">Modo oscuro</span><b class="sw" aria-hidden="true"></b></button></li></ul></div>' +
-      (state.tab === 'autores' ? '' : '<p class="hsub">' + n_(list.length, 'libro', 'libros') + ' · ' + rd_(rdN) + '</p>');
+      (state.tab === 'autores' ? '' : '<p class="hsub">' + (state.libs.length > 1 ? esc(state.lib) + ' · ' : '') + n_(list.length, 'libro', 'libros') + ' · ' + rd_(rdN) + '</p>');
   }
   function render() {
     var tabs = [['biblioteca', 'Biblioteca'], ['leyendo', 'Leyendo'], ['porleer', 'Por leer'], ['deseados', 'Deseados'], ['prestado', 'Prestado'], ['autores', 'Rankings']];
@@ -1338,6 +1364,7 @@ html:not(.desk) .catact { margin-top: 6px; }
     if (!desk && ['leyendo', 'porleer', 'deseados', 'prestado'].indexOf(state.tab) > -1) { state.filter = { leyendo: 'leyendo', porleer: 'pendiente', deseados: 'deseado', prestado: 'prestado' }[state.tab]; state.tab = 'biblioteca'; }
     if (!desk && state.tab === 'biblioteca' && !state.cat) state.cat = ALL;
     if (desk && state.tab === 'biblioteca' && !state.cat) state.cat = ALL;
+    syncLibs();
     var list = visible();
     hintOn = !!state.q && list.length <= 12;
     var inCat = state.tab === 'biblioteca' && state.cat;
@@ -1386,7 +1413,7 @@ html:not(.desk) .catact { margin-top: 6px; }
       (desk && state.tab !== 'autores' ? '<div class="dhead"><div class="dh">' + head + '</div>' : head) +
       (state.tab === 'autores' || !desk ? '' : '<div class="tools"><label class="search">' + ICON.search + '<input id="search" type="search" placeholder="Título o autor" value="' + esc(state.q) + '" autocomplete="off" aria-label="Buscar por título o autor"></label>' +
       (desk ? viewToggleHTML() + '<button class="btn sc" data-act="new">Añadir</button>' : '') + '</div></div>') + filtersHTML + subpills + body;
-    document.getElementById('app').innerHTML = desk ? '<div class="layout"><aside class="side"><div class="sbrand">' + titleMenuHTML(tabs) + '<p class="hsub">' + n_(state.books.length, 'libro', 'libros') + ' · ' + rd_(state.books.filter(function (b) { return b.status === 'leído'; }).length) + '</p></div>' + sideHTML() + '<div class="quote"><p id="quote" aria-live="off"></p></div></aside><main class="main">' + mainHTML + '</main></div>' : mainHTML + bbarHTML(searchShown, anim);
+    document.getElementById('app').innerHTML = desk ? '<div class="layout"><aside class="side"><div class="sbrand">' + titleMenuHTML(tabs) + '<p class="hsub">' + (state.libs.length > 1 ? esc(state.lib) + ' · ' : '') + n_(lb().length, 'libro', 'libros') + ' · ' + rd_(lb().filter(function (b) { return b.status === 'leído'; }).length) + '</p></div>' + sideHTML() + '<div class="quote"><p id="quote" aria-live="off"></p></div></aside><main class="main">' + mainHTML + '</main></div>' : mainHTML + bbarHTML(searchShown, anim);
 
     paintQuote(false); paintTheme(); markSel(); writeCache();
     if (state.focusSearch) { state.focusSearch = false; keepSearch = true; selStart = state.q.length; }
@@ -1426,7 +1453,7 @@ html:not(.desk) .catact { margin-top: 6px; }
   function readLocal() { try { var r = localStorage.getItem(SKEY); if (r) { settingsSet = true; return JSON.parse(r) || {}; } } catch (e) {} return {}; }
   function applyTheme(t) { document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light'); }
   function saveSettings() {
-    var s = { theme: effectiveDark() ? 'dark' : 'light', tab: state.tab, cat: state.cat, sub: state.sub, filter: state.filter, view: state.view || null };
+    var s = { theme: effectiveDark() ? 'dark' : 'light', tab: state.tab, cat: state.cat, sub: state.sub, filter: state.filter, view: state.view || null, libs: state.libs, lib: state.lib };
     try { localStorage.setItem(SKEY, JSON.stringify(s)); } catch (e) {}
     clearTimeout(saveT);
     saveT = setTimeout(function () { try { google.script.run.withFailureHandler(function () {}).saveSettings(JSON.stringify(s)); } catch (e) {} }, 700);
@@ -1437,6 +1464,8 @@ html:not(.desk) .catact { margin-top: 6px; }
     if ((s.cat === ALL || s.cat === NOCAT || (s.cat && catNames().indexOf(s.cat) > -1))) { state.cat = s.cat; state.sub = (s.sub && subsOf(s.cat).indexOf(s.sub) > -1) ? s.sub : ''; }
     if (s.filter && (s.filter === 'todos' || s.filter === 'prestado' || STATES.indexOf(s.filter) > -1)) state.filter = s.filter;
     if (s.view === 'lista' || s.view === 'grid') state.view = s.view;
+    if (Array.isArray(s.libs) && s.libs.length) { state.libs = s.libs.filter(function (x) { return typeof x === 'string' && x; }); if (!state.libs.length) state.libs = ['Mendillorri']; }
+    if (typeof s.lib === 'string' && state.libs.indexOf(s.lib) > -1) state.lib = s.lib;
   }
   var initialSettings = readLocal();
   applyTheme(initialSettings.theme); /* claro por defecto, aunque el sistema esté en modo oscuro */
@@ -1528,7 +1557,7 @@ html:not(.desk) .catact { margin-top: 6px; }
   /* ---------- Categorías y subcategorías ---------- */
   function sfail() { toast('No se pudo guardar el cambio. Recarga la página para ver el estado real.'); }
   function srv() { return google.script.run.withFailureHandler(sfail); }
-  function nBooks(cat, sub) { return state.books.filter(function (b) { return b.cat === cat && (sub === undefined || (b.sub || '') === sub); }).length; }
+  function nBooks(cat, sub) { return lb().filter(function (b) { return b.cat === cat && (sub === undefined || (b.sub || '') === sub); }).length; }
   function dlgOpen(o) { o.value = o.value || ''; o.err = ''; o.confirm = false; state.dlg = o; renderDlg(); }
   function closeDlg() { state.dlg = null; var o = document.getElementById('dlg'); if (o) o.remove(); }
   function renderDlg() {
@@ -1618,6 +1647,7 @@ html:not(.desk) .catact { margin-top: 6px; }
   function openSheet(id) {
     var b = id ? find(id) : null;
     state.draft = b ? JSON.parse(JSON.stringify(b)) : { id: null, title: '', author: '', year: '', cat: (state.cat && state.cat !== ALL && state.cat !== NOCAT ? state.cat : ''), sub: (state.cat && state.cat !== ALL && state.cat !== NOCAT && state.sub) || '', out: false, lent: false, status: estadoPorDefecto(), rating: 0, notes: '', quotes: [], cover: '', finished: null, lentTo: '', lentSince: '' };
+    if (!state.draft.lib) state.draft.lib = b ? libOf(b) : state.lib;
     state.draft.newQuote = '';
     state.draft.sq = b ? (b.title + ' ' + (b.author || '')).trim() : '';
     state.draft.sres = null; state.draft.sload = false; state.draft.serr = ''; state.draft.dup = null; state.draft.dupOk = false;
@@ -1648,7 +1678,7 @@ html:not(.desk) .catact { margin-top: 6px; }
       '<div class="crow tf"><label for="f-author">Autor</label><input id="f-author" data-f="author" value="' + esc(d.author) + '" placeholder="Opcional" autocomplete="off"></div></div></div>' +
       '<div id="asugg">' + authSuggHTML(d) + '</div><div id="sugg">' + suggHTML(d) + '</div>' +
       '<div class="card">' +
-      '<div class="crow"><label for="f-cat">Categoría</label><select id="f-cat" data-f="cat"><option value=""' + (!d.cat ? ' selected' : '') + '>Sin categoría</option>' + catNames().map(function (g) { return '<option value="' + esc(g) + '"' + (d.cat === g ? ' selected' : '') + '>' + esc(g) + '</option>'; }).join('') + '</select></div>' +
+      (state.libs.length > 1 ? '<div class="crow"><label for="f-lib">Biblioteca</label><select id="f-lib" data-f="lib">' + state.libs.map(function (n) { return '<option value="' + esc(n) + '"' + ((d.lib || state.lib) === n ? ' selected' : '') + '>' + esc(n) + '</option>'; }).join('') + '</select></div>' : '') + '<div class="crow"><label for="f-cat">Categoría</label><select id="f-cat" data-f="cat"><option value=""' + (!d.cat ? ' selected' : '') + '>Sin categoría</option>' + catNames().map(function (g) { return '<option value="' + esc(g) + '"' + (d.cat === g ? ' selected' : '') + '>' + esc(g) + '</option>'; }).join('') + '</select></div>' +
       '<div class="crow"><label for="f-sub">Subcategoría</label><select id="f-sub" data-f="sub"' + (subsOf(d.cat).filter(Boolean).length ? '' : ' disabled') + '><option value=""' + (!d.sub ? ' selected' : '') + '>Ninguna</option>' + subsOf(d.cat).filter(Boolean).map(function (g) { return '<option value="' + esc(g) + '"' + (d.sub === g ? ' selected' : '') + '>' + esc(g) + '</option>'; }).join('') + '</select></div>' +
       '<div class="crow"><label for="f-year">Año</label><input id="f-year" data-f="year" inputmode="numeric" value="' + esc(d.year) + '" placeholder="—" autocomplete="off"></div></div>' +
       '<div class="seg" role="group" aria-label="Estado">' + STATES.map(function (s) {
@@ -1681,7 +1711,7 @@ html:not(.desk) .catact { margin-top: 6px; }
   }
   function similarAuthors(val) {
     var v = String(val || '').trim(); if (aNorm(v).length < 3) return [];
-    var cnt = {}; state.books.forEach(function (b) { var a = (b.author || '').trim(); if (a) cnt[a] = (cnt[a] || 0) + 1; });
+    var cnt = {}; lb().forEach(function (b) { var a = (b.author || '').trim(); if (a) cnt[a] = (cnt[a] || 0) + 1; });
     var vt = aTokens(v), vn = vt.slice().sort().join(' '), out = [];
     Object.keys(cnt).forEach(function (a) {
       var at = aTokens(a), an = at.slice().sort().join(' '), why = '';
@@ -1711,7 +1741,7 @@ html:not(.desk) .catact { margin-top: 6px; }
   function suggMatches(d) {
     var qt = norm(d.title).trim(), qa = norm(d.author).trim();
     if (qt.length < 2 && qa.length < 2) return [];
-    var out = state.books.filter(function (b) {
+    var out = lb().filter(function (b) {
       if (b.id === d.id) return false;
       var okT = qt.length >= 2 && norm(b.title).indexOf(qt) > -1, okA = qa.length >= 2 && norm(b.author).indexOf(qa) > -1;
       if (qt.length >= 2 && qa.length >= 2) return okT && okA;
@@ -1783,12 +1813,13 @@ html:not(.desk) .catact { margin-top: 6px; }
     var d = state.draft; if (!d) return;
     if (!d.title.trim()) { var f = document.getElementById('f-title'); if (f) { f.classList.add('err'); f.focus(); } return; }
     if (!d.id && !d.dupOk) {
-      var cand = { title: d.title, author: d.author }, dups = state.books.filter(function (b) { return sameBook(b, cand); });
+      var cand = { title: d.title, author: d.author }, dups = lb().filter(function (b) { return sameBook(b, cand); });
       if (dups.length) { d.dup = dups[0]; d.dupOk = true; renderSheet(); return; }
     }
     if (d.newQuote && d.newQuote.trim()) { d.quotes.push(d.newQuote.trim()); }
     if (d.status !== 'leído') d.finished = null;
-    var out = { id: d.id || uid(), title: d.title.trim(), author: d.author.trim(), year: String(d.year).trim(), cat: d.cat.trim(), sub: d.cat.trim() ? d.sub.trim() : '', out: false, lent: !!d.lent, lentTo: d.lent ? String(d.lentTo || '').trim() : '', lentSince: d.lent ? (d.lentSince || '') : '', status: d.status, rating: d.rating, notes: d.notes, quotes: d.quotes, cover: d.cover, finished: d.finished };
+    var out = { id: d.id || uid(), title: d.title.trim(), author: d.author.trim(), year: String(d.year).trim(), cat: d.cat.trim(), sub: d.cat.trim() ? d.sub.trim() : '', out: false, lent: !!d.lent, lentTo: d.lent ? String(d.lentTo || '').trim() : '', lentSince: d.lent ? (d.lentSince || '') : '', status: d.status, rating: d.rating, notes: d.notes, quotes: d.quotes, cover: d.cover, finished: d.finished, lib: d.lib || state.lib };
+    if (out.lib !== state.lib && libNeed()) return;
     if (d.id) { var i = state.books.findIndex(function (b) { return b.id === d.id; }); if (i > -1) state.books[i] = out; }
     else {
       var at = -1;
@@ -1797,6 +1828,7 @@ html:not(.desk) .catact { margin-top: 6px; }
       if (at < 0) state.books.push(out); else state.books.splice(at + 1, 0, out);
     }
     sortShelf(); persist(out); closeSheet(); render();
+    if (out.lib !== state.lib) toast('Movido a «' + out.lib + '»');
   }
 
   function resizeCover(file, cb) {
@@ -1849,6 +1881,35 @@ html:not(.desk) .catact { margin-top: 6px; }
       case 'new': openSheet(null); break;
       case 'theme': toggleTheme(); break;
       case 'covers': autoCovers(); break;
+      case 'lib': libSwitch(el.dataset.v); break;
+      case 'lib-new': {
+        if (libNeed()) break;
+        var nn = (window.prompt('Nombre de la nueva biblioteca (por ejemplo, Oxford):') || '').trim();
+        if (!nn) break;
+        if (state.libs.some(function (x) { return x.toLowerCase() === nn.toLowerCase(); })) { toast('Ya existe esa biblioteca.'); break; }
+        state.libs.push(nn); libSwitch(nn); break;
+      }
+      case 'lib-ren': {
+        var rn = (window.prompt('Nuevo nombre para «' + state.lib + '»:', state.lib) || '').trim();
+        if (!rn || rn === state.lib) break;
+        if (state.libs.some(function (x) { return x.toLowerCase() === rn.toLowerCase(); })) { toast('Ya existe esa biblioteca.'); break; }
+        if (libNeed()) break;
+        var oldn = state.lib, first = state.libs[0] === oldn;
+        state.books.forEach(function (b) { if (libOf(b) === oldn) { b.lib = rn; persist(b); } });
+        state.libs[state.libs.indexOf(oldn)] = rn; state.lib = rn; saveSettings(); render(); break;
+      }
+      case 'lib-pull': {
+        if (libNeed()) break;
+        var from = el.dataset.v, k = libCount(from);
+        if (!window.confirm('¿Traer los ' + k + ' libros de «' + from + '» a «' + state.lib + '»?')) break;
+        state.books.forEach(function (b) { if (libOf(b) === from) { b.lib = state.lib; persist(b); } });
+        saveSettings(); render(); toast(k + ' libros movidos a «' + state.lib + '»'); break;
+      }
+      case 'lib-del': {
+        if (state.libs.length < 2 || libCount(state.lib)) break;
+        if (!window.confirm('¿Eliminar la biblioteca vacía «' + state.lib + '»?')) break;
+        state.libs.splice(state.libs.indexOf(state.lib), 1); libSwitch(state.libs[0]); break;
+      }
       case 'search-toggle':
         if (state.searchOpen || state.q !== '') { state.searchOpen = false; state.q = ''; }
         else { state.searchOpen = true; state.focusSearch = true; }
