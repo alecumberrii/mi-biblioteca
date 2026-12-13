@@ -179,6 +179,9 @@ h2 { font-size: 26px; line-height: 1.15; }
 .sbtn .sn { display: flex; align-items: center; min-width: 0; }
 .sbtn .ci { width: 26px; height: 26px; object-fit: contain; flex: none; margin: -5px 9px -5px 0; }
 .sbtn .ci.sp { display: block; }
+.tit .ci { width: 26px; height: 26px; object-fit: contain; flex: none; margin: -5px 10px -5px 0; vertical-align: middle; }
+.tit .ci.sp { display: inline-block; }
+.sh .lab .ci { width: 24px; height: 24px; object-fit: contain; margin: -6px -2px -4px 0; }
 .rk .ci { width: 32px; height: 32px; object-fit: contain; vertical-align: middle; margin: -6px 8px -6px 0; }
 :root[data-theme="dark"] .ci { filter: invert(.92) hue-rotate(180deg); }
 .shelf .meta { display: block; margin-top: 4px; color: var(--gray); font-variant-numeric: tabular-nums; }
@@ -1253,7 +1256,7 @@ html:not(.desk) .catact { margin-top: 6px; }
       var inner = (subs.length === 1 && !subs[0].k) ? rows(g.items, { dim: true, grid: true }) : subs.map(function (sg) {
         return (sg.k ? '<div class="ssh">' + esc(sg.k) + '</div>' : '') + rows(sg.items, { dim: true, grid: true });
       }).join('');
-      return '<div class="sh"><button class="lab sc" data-act="cat" data-v="' + (g.k ? esc(g.k) : NOCAT) + '">' + esc(g.k || 'Sin categoría') + '</button><span class="cnt sc">' + g.items.length + '</span></div>' + inner;
+      return '<div class="sh"><button class="lab sc" data-act="cat" data-v="' + (g.k ? esc(g.k) : NOCAT) + '">' + iconoHTML(g.k) + esc(g.k || 'Sin categoría') + '</button><span class="cnt sc">' + g.items.length + '</span></div>' + inner;
     }).join('');
   }
 
@@ -1350,7 +1353,7 @@ html:not(.desk) .catact { margin-top: 6px; }
     var label = state.tab === 'autores' ? 'Rankings' : catLabel(state.cat);
     function it(v, name, n) {
       var on = state.tab === 'biblioteca' && state.cat === v;
-      return '<li role="none"><button role="menuitem" class="tit' + (on ? ' on' : '') + '" data-act="cat" data-v="' + esc(v) + '"><span class="ck">' + (on ? ICON.check : '') + '</span><span class="tl">' + esc(name) + '</span><i>' + n + '</i></button></li>';
+      return '<li role="none"><button role="menuitem" class="tit' + (on ? ' on' : '') + '" data-act="cat" data-v="' + esc(v) + '"><span class="ck">' + (on ? ICON.check : '') + '</span><span class="tl">' + (iconoHTML(v) || '<span class="ci sp"></span>') + esc(name) + '</span><i>' + n + '</i></button></li>';
     }
     var items = it(ALL, 'Todo', lb().length) + catNames().map(function (c) { return it(c, c, lb().filter(function (b) { return b.cat === c; }).length); }).join('') + (unclassified().length ? it(NOCAT, 'Sin categoría', unclassified().length) : '');
     return '<div class="tmenu"><h1><button class="h1btn" data-act="menu" aria-haspopup="true" aria-expanded="false" id="tbtn"><span>' + esc(label) + '</span>' + CHEV + '</button></h1>' +
