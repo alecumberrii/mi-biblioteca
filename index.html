@@ -854,7 +854,7 @@ html:not(.desk) .catact { margin-top: 6px; }
 
   /* Bibliotecas: cada libro lleva su biblioteca (columna «biblioteca»); sin valor = la primera */
   var libOK = false;
-  state.libs = ['Mendillorri']; state.lib = 'Mendillorri';
+  // state.libs y state.lib se inicializan en «var state» (más abajo)
   function libOf(b) { return b.lib || state.libs[0]; }
   function lb() { return state.books.filter(function (b) { return libOf(b) === state.lib; }); }
   function syncLibs() {
@@ -937,7 +937,7 @@ html:not(.desk) .catact { margin-top: 6px; }
   }
 
   /* ---------- Estado ---------- */
-  var state = { books: [], tab: 'biblioteca', filter: 'todos', q: '', draft: null, quoteIdx: 0, year: YEAR, cat: null, sub: '', struct: [], dlg: null };
+  var state = { books: [], tab: 'biblioteca', filter: 'todos', q: '', draft: null, quoteIdx: 0, year: YEAR, cat: null, sub: '', struct: [], dlg: null, libs: ['Mendillorri'], lib: 'Mendillorri' };
   var lastDeleted = null, toastTimer = null, quoteTimer = null, sxDown = 0;
 
   var loading = true;
