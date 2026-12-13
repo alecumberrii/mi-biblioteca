@@ -1862,6 +1862,16 @@ html:not(.desk) .catact { margin-top: 6px; }
     }
     sortShelf(); persist(out); closeSheet(); render();
     if (out.lib !== state.lib) toast('Movido a «' + out.lib + '»');
+    if (!out.cover && !out.nocover) autoCoverOne(out);
+  }
+  /* Libro guardado sin portada: se busca sola y se guarda en la hoja si aparece */
+  function autoCoverOne(b) {
+    findCover(b).then(function (u) {
+      if (!u || b.cover) return;
+      var cur = state.books.find(function (x) { return x.id === b.id; });
+      if (!cur || cur.cover) return;
+      cur.cover = u; persist(cur); render(); writeCache();
+    }).catch(function () {});
   }
 
   function resizeCover(file, cb) {
