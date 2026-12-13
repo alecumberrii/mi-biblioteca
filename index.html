@@ -1378,14 +1378,13 @@ html:not(.desk) .catact { margin-top: 6px; }
     var items = it(ALL, 'Todo', lb().length) + catNames().map(function (c) { return it(c, c, lb().filter(function (b) { return b.cat === c; }).length); }).join('') + (unclassified().length ? it(NOCAT, 'Sin categoría', unclassified().length) : '');
     return '<div class="tmenu"><h1><button class="h1btn" data-act="menu" aria-haspopup="true" aria-expanded="false" id="tbtn"><span>' + esc(label) + '</span>' + CHEV + '</button></h1>' +
       '<ul class="tlist" role="menu" aria-labelledby="tbtn">' + items + '<li class="tsep" role="separator"></li>' +
-      '<li role="none"><button role="menuitem" class="tit' + (state.tab === 'autores' ? ' on' : '') + '" data-act="tab" data-v="autores"><span class="ck">' + (state.tab === 'autores' ? ICON.check : '') + '</span><span class="tl">Rankings</span></button></li>' +
       '<li role="none"><button role="menuitem" class="tit" data-act="add-cat"><span class="ck"></span><span class="tl">Añadir categoría</span></button></li>' +
       libMenuHTML() + '<li class="tsep" role="separator"></li><li class="tlab" role="presentation">Ajustes</li>' +
       '<li role="none"><button role="menuitem" class="tit" data-act="covers"><span class="ck"></span><span class="tl">Buscar portadas</span></button></li>' + '<li role="none"><button role="menuitemcheckbox" class="tit setrow" id="set-dark" data-act="theme" aria-checked="' + effectiveDark() + '"><span class="ck"></span><span class="tl">Modo oscuro</span><b class="sw" aria-hidden="true"></b></button></li></ul></div>' +
       (state.tab === 'autores' ? '' : '<p class="hsub">' + (state.libs.length > 1 ? esc(state.lib) + ' · ' : '') + n_(list.length, 'libro', 'libros') + ' · ' + rd_(rdN) + '</p>');
   }
   function render() {
-    var tabs = [['biblioteca', 'Biblioteca'], ['leyendo', 'Leyendo'], ['porleer', 'Por leer'], ['deseados', 'Deseados'], ['prestado', 'Prestado'], ['autores', 'Rankings']];
+    var tabs = [['biblioteca', 'Biblioteca'], ['leyendo', 'Leyendo'], ['porleer', 'Por leer'], ['deseados', 'Deseados'], ['prestado', 'Prestado']];
     var desk = deskMQ.matches;
     document.documentElement.classList.toggle('desk', desk);
     if (!desk && ['leyendo', 'porleer', 'deseados', 'prestado'].indexOf(state.tab) > -1) { state.filter = { leyendo: 'leyendo', porleer: 'pendiente', deseados: 'deseado', prestado: 'prestado' }[state.tab]; state.tab = 'biblioteca'; }
@@ -1487,7 +1486,7 @@ html:not(.desk) .catact { margin-top: 6px; }
   }
   function restoreView(s) {
     if (!s) return;
-    if (['biblioteca', 'leyendo', 'porleer', 'deseados', 'prestado', 'autores'].indexOf(s.tab) > -1) state.tab = s.tab;
+    if (['biblioteca', 'leyendo', 'porleer', 'deseados', 'prestado'].indexOf(s.tab) > -1) state.tab = s.tab;
     if ((s.cat === ALL || s.cat === NOCAT || (s.cat && catNames().indexOf(s.cat) > -1))) { state.cat = s.cat; state.sub = (s.sub && subsOf(s.cat).indexOf(s.sub) > -1) ? s.sub : ''; }
     if (s.filter && (s.filter === 'todos' || s.filter === 'prestado' || STATES.indexOf(s.filter) > -1)) state.filter = s.filter;
     if (s.view === 'lista' || s.view === 'grid') state.view = s.view;
