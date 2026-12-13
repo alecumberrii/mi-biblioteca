@@ -2228,6 +2228,15 @@ html:not(.desk) .catact { margin-top: 6px; }
 
   /* ---------- Deslizar para eliminar ---------- */
   var suppressClick = false, sw = null, THRESH = 96;
+  /* Con el menú de arriba abierto, tocar fuera solo lo cierra: el toque no llega a lo de debajo */
+  (function () {
+    var until = 0;
+    function outside(e) { return document.querySelector('.tmenu.open') && !(e.target && e.target.closest && e.target.closest('.tmenu')); }
+    function eat(e) { e.preventDefault(); e.stopPropagation(); if (e.stopImmediatePropagation) e.stopImmediatePropagation(); }
+    window.addEventListener('pointerdown', function (e) { if (outside(e)) { until = Date.now() + 500; eat(e); closeTMenu(); } else if (Date.now() < until) eat(e); }, true);
+    window.addEventListener('touchstart', function (e) { if (outside(e)) { until = Date.now() + 500; closeTMenu(); } if (Date.now() < until) eat(e); }, { capture: true, passive: false });
+    ['mousedown', 'touchend', 'mouseup', 'pointerup', 'click'].forEach(function (t) { window.addEventListener(t, function (e) { if (Date.now() < until) eat(e); }, { capture: true, passive: false }); });
+  })();
   app.addEventListener('pointerdown', function (e) {
     var fg = e.target.closest('.row-fg'); if (!fg || e.button > 0) return;
     sw = { el: fg, id: fg.dataset.id, x: e.clientX, y: e.clientY, dx: 0, on: false, pid: e.pointerId };
