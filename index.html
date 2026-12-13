@@ -525,6 +525,13 @@ h2 { font-size: 26px; line-height: 1.15; }
 .ph .icon-btn { border-radius: 50%; background: color-mix(in srgb, var(--ink) 7%, transparent); color: var(--ink); }
 .lookup { margin-top: 12px; }
 .lookup > label { display: none; }
+.scanb { display: inline-flex; align-items: center; gap: 8px; margin-top: 10px; color: var(--blue); font-size: 17px; }
+.scanb svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
+.scan { position: fixed; inset: 0; z-index: 60; background: #000; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.scan video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.scan-box { position: relative; width: min(78vw, 340px); aspect-ratio: 2 / 1; border: 2px solid rgba(255, 255, 255, .9); border-radius: 16px; box-shadow: 0 0 0 100vmax rgba(0, 0, 0, .45); }
+.scan-t { position: relative; color: #fff; margin: 22px 24px 0; text-align: center; font-size: 17px; }
+.scan-x { position: absolute; bottom: calc(28px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); color: #fff; border-color: rgba(255, 255, 255, .7); background: rgba(0, 0, 0, .35); }
 .qadd { align-items: stretch; gap: 8px; }
 .qadd input { border: 0; background: color-mix(in srgb, var(--ink) 6%, transparent); border-radius: 999px; padding: 0 16px; height: 44px; }
 .qadd input:focus { box-shadow: 0 0 0 2px color-mix(in srgb, var(--blue) 55%, transparent); }
@@ -1141,7 +1148,8 @@ html:not(.desk) .catact { margin-top: 6px; }
     xmark: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',
     vlist: '<svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',
     vgrid: '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>',
-    check: '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'
+    check: '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+    barcode: '<svg viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8v8M10 8v8M13 8v8M16.5 8v8"/></svg>'
   };
 
   function rating(n) {
@@ -1819,7 +1827,8 @@ html:not(.desk) .catact { margin-top: 6px; }
         return '<li><button class="resb" data-act="pick-res" data-i="' + i + '"><span class="rc">' + (r.cover ? '<img src="' + esc(r.cover) + '" alt="" referrerpolicy="no-referrer">' : '') + '</span><span class="ri"><span class="rt">' + esc(r.title) + '</span><span class="ra">' + esc(r.author || 'Autor desconocido') + (r.year ? ' · ' + esc(r.year) : '') + '</span></span>' + (have ? '<span class="out-tag">Ya lo tienes</span>' : '') + '</button></li>';
       }).join('') + '</ul>' + (d.id ? '<p class="hint">En un libro que ya existe solo se añaden la portada y el año; el título y el autor no cambian.</p>' : '') : '<p class="hint">Sin resultados. Prueba con el ISBN o con menos palabras.</p>';
     }
-    return '<div class="f lookup"><label for="f-sq">' + (d.id ? 'Buscar portada y datos' : 'Buscar libro') + '</label><div class="qadd"><input id="f-sq" data-f="sq" value="' + esc(d.sq) + '" placeholder="Título, autor o ISBN" autocomplete="off"><button class="btn sc" data-act="lookup">Buscar</button></div></div>' + res;
+    return '<div class="f lookup"><label for="f-sq">' + (d.id ? 'Buscar portada y datos' : 'Buscar libro') + '</label><div class="qadd"><input id="f-sq" data-f="sq" value="' + esc(d.sq) + '" placeholder="Título, autor o ISBN" autocomplete="off"><button class="btn sc" data-act="lookup">Buscar</button></div>' +
+      '<button class="scanb" data-act="scan">' + ICON.barcode + '<span>Escanear el ISBN</span></button></div>' + res;
   }
   function dupWarnHTML(d) {
     if (!d.dup) return '';
@@ -1833,6 +1842,67 @@ html:not(.desk) .catact { margin-top: 6px; }
       .withFailureHandler(function (e) { if (state.draft !== d) return; d.sload = false; d.serr = 'No se pudo buscar: ' + (e && e.message ? e.message : e); renderSheet(); })
       .withSuccessHandler(function (r) { if (state.draft !== d) return; d.sload = false; d.sres = (r && r.results) || []; d.serr = (r && r.error && !d.sres.length) ? r.error : ''; renderSheet(); })
       .buscarLibro(d.sq);
+  }
+  /* ---------- Escanear el ISBN con la cámara (ZXing, se carga solo al usarlo) ---------- */
+  var scanReader = null;
+  function loadZXing() {
+    if (window.ZXing) return Promise.resolve();
+    return new Promise(function (ok, ko) { var s = document.createElement('script'); s.src = 'vendor/zxing-library-0.21.3.min.js'; s.onload = ok; s.onerror = function () { ko(new Error('No se pudo cargar el lector.')); }; document.head.appendChild(s); });
+  }
+  function startScan() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { toast('Este navegador no permite usar la cámara.'); return; }
+    var o = document.createElement('div'); o.id = 'scan'; o.className = 'scan';
+    o.innerHTML = '<video id="scan-v" playsinline muted autoplay></video><div class="scan-box" aria-hidden="true"></div><p class="scan-t">Apunta al código de barras de la contraportada</p><button class="btn scan-x" data-act="scan-close">Cancelar</button>';
+    document.getElementById('layer').appendChild(o);
+    loadZXing().then(function () {
+      if (!document.getElementById('scan')) return;
+      var Z = window.ZXing, hints = new Map();
+      hints.set(Z.DecodeHintType.POSSIBLE_FORMATS, [Z.BarcodeFormat.EAN_13]);
+      scanReader = new Z.BrowserMultiFormatReader(hints, 250);
+      return scanReader.decodeFromConstraints({ audio: false, video: { facingMode: { ideal: 'environment' } } }, document.getElementById('scan-v'), function (res) {
+        if (!res) return;
+        var code = String(res.getText() || '').replace(/\D/g, '');
+        if (!/^97[89]\d{10}$/.test(code)) return;
+        if (navigator.vibrate) navigator.vibrate(60);
+        stopScan(); fromIsbn(code);
+      });
+    }).catch(function (e) { stopScan(); toast(/Permission|NotAllowed/i.test(String(e && (e.name || e.message))) ? 'Da permiso a la cámara para escanear.' : 'No se pudo abrir la cámara.'); });
+  }
+  function stopScan() {
+    try { if (scanReader) scanReader.reset(); } catch (e) {}
+    scanReader = null;
+    var o = document.getElementById('scan'); if (o) o.remove();
+  }
+  function apeNom(a) {
+    a = String(a || '').trim().replace(/\s+/g, ' ');
+    if (!a || a.indexOf(',') > -1) return a;
+    var w = a.split(' ');
+    if (w.length < 2) return a;
+    return w[w.length - 1] + ', ' + w.slice(0, -1).join(' ');
+  }
+  /* Open Library por ISBN: título, autor, año y portada de esa edición exacta; si no está, la búsqueda de siempre */
+  async function fromIsbn(isbn) {
+    var d = state.draft; if (!d) return;
+    d.sq = isbn; d.sload = true; d.serr = ''; d.sres = null; renderSheet();
+    var info = null;
+    try {
+      var r = await fetch('https://openlibrary.org/api/books?format=json&jscmd=data&bibkeys=ISBN:' + isbn);
+      if (r.ok) info = (await r.json())['ISBN:' + isbn] || null;
+    } catch (e) {}
+    if (state.draft !== d) return;
+    if (!info) { d.sload = false; doLookup(); return; }
+    var title = String(info.title || '') + (info.subtitle ? ': ' + info.subtitle : '');
+    var author = apeNom(((info.authors || [])[0] || {}).name || '');
+    var year = (String(info.publish_date || '').match(/\d{4}/) || [''])[0];
+    var cover = (info.cover && (info.cover.medium || info.cover.large)) || '';
+    d.sload = false;
+    if (!d.id) { d.title = title; d.author = author; }
+    if (year && !String(d.year).trim()) d.year = year;
+    if (cover) d.cover = cover.replace(/^http:/, 'https:');
+    d.dup = null; d.dupOk = false;
+    renderSheet();
+    if (!cover) { try { var u = await findCover({ title: title, author: author }); if (u && state.draft === d && !d.cover) { d.cover = u; renderSheet(); } } catch (e) {} }
+    toast('ISBN ' + isbn + ': revisa los datos y guarda.');
   }
   function pickResult(i) {
     var d = state.draft, r = d && d.sres && d.sres[i]; if (!r) return;
@@ -1977,6 +2047,8 @@ html:not(.desk) .catact { margin-top: 6px; }
       case 'cdel-yes': closeAsk(); removeBook(el.dataset.id); break;
       case 'toggle-lent': d.lent = !d.lent; if (d.lent && !d.lentSince) d.lentSince = todayISO(); renderSheet(); break;
       case 'lookup': doLookup(); break;
+      case 'scan': startScan(); break;
+      case 'scan-close': stopScan(); break;
       case 'pick-res': pickResult(+el.dataset.i); break;
       case 'open-dup': closeSheet(); openSheet(el.dataset.id); break;
       case 'set-status': d.status = el.dataset.v; if (d.status === 'leído' && !d.finished && !d.keepUndated) d.finished = YEAR; renderSheet(); break;
