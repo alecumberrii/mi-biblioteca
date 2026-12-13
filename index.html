@@ -2274,7 +2274,6 @@ html:not(.desk) .catact { margin-top: 6px; }
   try { deskMQ.addEventListener('change', function () { render(); }); } catch (e) {}
   state.quoteIdx = hourQuote(); paintQuote(false);
   quoteTimer = setInterval(nextQuote, 60000);
-})();
 
   /* La barra inferior sube con el teclado */
   (function () {
@@ -2344,6 +2343,7 @@ html:not(.desk) .catact { margin-top: 6px; }
     layer.addEventListener('touchend', end, { passive: true });
     layer.addEventListener('touchcancel', end, { passive: true });
   })();
+})();
 </script>
 
 </body></html>
