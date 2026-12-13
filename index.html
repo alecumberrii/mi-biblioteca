@@ -1638,9 +1638,11 @@ html:not(.desk) .catact { margin-top: 6px; }
     var d = state.dlg; if (!d) return;
     var layer = document.getElementById('layer'), o = document.getElementById('dlg');
     if (!o) { o = document.createElement('div'); o.id = 'dlg'; o.className = 'dlg-overlay'; layer.appendChild(o); }
-    var titles = { 'add-cat': 'Añadir categoría', 'add-sub': 'Añadir subcategoría', 'edit-cat': 'Editar categoría', 'edit-sub': 'Editar subcategoría' };
+    var titles = { 'add-cat': 'Añadir categoría', 'add-sub': 'Añadir subcategoría', 'edit-cat': 'Editar categoría', 'edit-sub': 'Editar subcategoría', 'lib-new': 'Nueva biblioteca', 'lib-ren': 'Cambiar nombre de la biblioteca' };
+    var isLib = d.kind === 'lib-new' || d.kind === 'lib-ren';
     var isCat = d.kind === 'add-cat' || d.kind === 'edit-cat';
     var del = '', note = '';
+    if (d.kind === 'lib-ren') note = '<p class="hint">Sus libros se quedan en ella con el nombre nuevo.</p>';
     if (d.kind === 'add-sub') note = '<p class="hint">Se añadirá dentro de «' + esc(d.cat) + '».</p>';
     if (d.kind === 'edit-cat') {
       var n = nBooks(d.cat);
@@ -1654,7 +1656,7 @@ html:not(.desk) .catact { margin-top: 6px; }
     }
     o.innerHTML = '<div class="dlg" role="dialog" aria-modal="true" aria-label="' + titles[d.kind] + '">' +
       '<h2 class="titled">' + titles[d.kind] + '</h2>' +
-      '<div class="f" style="margin-top:14px"><label for="dlg-name">' + (isCat ? 'Nombre de la categoría' : 'Nombre de la subcategoría') + '</label><input id="dlg-name" value="' + esc(d.value) + '" autocomplete="off"' + (d.err ? ' class="err"' : '') + '></div>' +
+      '<div class="f" style="margin-top:14px"><label for="dlg-name">' + (isLib ? 'Nombre de la biblioteca' : isCat ? 'Nombre de la categoría' : 'Nombre de la subcategoría') + '</label><input id="dlg-name" value="' + esc(d.value) + '" autocomplete="off"' + (d.kind === 'lib-new' ? ' placeholder="Por ejemplo, Oxford"' : '') + (d.err ? ' class="err"' : '') + '></div>' +
       (d.err ? '<p class="hint" style="color:var(--red)">' + esc(d.err) + '</p>' : '') + note +
       '<div class="actions">' + del + '<span class="sp"></span><button class="btn sc" data-act="dlg-cancel">Cancelar</button><button class="btn solid sc" data-act="dlg-save">Guardar</button></div></div>';
     var inp = document.getElementById('dlg-name');
@@ -1665,6 +1667,16 @@ html:not(.desk) .catact { margin-top: 6px; }
     var d = state.dlg; if (!d) return;
     var name = String(d.value || '').trim();
     if (!name) return dlgError('Escribe un nombre.');
+    if (d.kind === 'lib-new' || d.kind === 'lib-ren') {
+      if (d.kind === 'lib-ren' && name === d.lib) { closeDlg(); return; }
+      if (state.libs.some(function (x) { return x.toLowerCase() === name.toLowerCase() && x !== d.lib; })) return dlgError('Ya existe una biblioteca con ese nombre.');
+      closeDlg();
+      if (d.kind === 'lib-new') { state.libs.push(name); if (d.forDraft && state.draft) { state.draft.lib = state.draft.libPrev = name; saveSettings(); renderSheet(); } else libSwitch(name); return; }
+      if (libNeed()) return;
+      var oldn = d.lib;
+      state.books.forEach(function (b) { if (libOf(b) === oldn) { b.lib = name; persist(b); } });
+      state.libs[state.libs.indexOf(oldn)] = name; if (state.lib === oldn) state.lib = name; saveSettings(); render(); return;
+    }
     if (d.kind === 'add-cat') {
       if (catNames().indexOf(name) > -1) return dlgError('Ya existe una categoría con ese nombre.');
       state.struct.push([name, '']); srv().addCategory(name);
@@ -1752,7 +1764,7 @@ html:not(.desk) .catact { margin-top: 6px; }
       '<div class="crow tf"><label for="f-author">Autor</label><input id="f-author" data-f="author" value="' + esc(d.author) + '" placeholder="Opcional" autocomplete="off"></div></div></div>' +
       '<div id="asugg">' + authSuggHTML(d) + '</div><div id="sugg">' + suggHTML(d) + '</div>' +
       '<div class="card">' +
-      (state.libs.length > 1 ? '<div class="crow"><label for="f-lib">Biblioteca</label><select id="f-lib" data-f="lib">' + state.libs.map(function (n) { return '<option value="' + esc(n) + '"' + ((d.lib || state.lib) === n ? ' selected' : '') + '>' + esc(n) + '</option>'; }).join('') + '</select></div>' : '') + '<div class="crow"><label for="f-cat">Categoría</label><select id="f-cat" data-f="cat"><option value=""' + (!d.cat ? ' selected' : '') + '>Sin categoría</option>' + catNames().map(function (g) { return '<option value="' + esc(g) + '"' + (d.cat === g ? ' selected' : '') + '>' + esc(g) + '</option>'; }).join('') + '</select></div>' +
+      '<div class="crow"><label for="f-lib">Biblioteca</label><select id="f-lib" data-f="lib">' + state.libs.map(function (n) { return '<option value="' + esc(n) + '"' + ((d.lib || state.lib) === n ? ' selected' : '') + '>' + esc(n) + '</option>'; }).join('') + (libOK ? '<option value="__new">Nueva biblioteca…</option>' : '') + '</select></div>' + '<div class="crow"><label for="f-cat">Categoría</label><select id="f-cat" data-f="cat"><option value=""' + (!d.cat ? ' selected' : '') + '>Sin categoría</option>' + catNames().map(function (g) { return '<option value="' + esc(g) + '"' + (d.cat === g ? ' selected' : '') + '>' + esc(g) + '</option>'; }).join('') + '</select></div>' +
       '<div class="crow"><label for="f-sub">Subcategoría</label><select id="f-sub" data-f="sub"' + (subsOf(d.cat).filter(Boolean).length ? '' : ' disabled') + '><option value=""' + (!d.sub ? ' selected' : '') + '>Ninguna</option>' + subsOf(d.cat).filter(Boolean).map(function (g) { return '<option value="' + esc(g) + '"' + (d.sub === g ? ' selected' : '') + '>' + esc(g) + '</option>'; }).join('') + '</select></div>' +
       '<div class="crow"><label for="f-year">Año</label><input id="f-year" data-f="year" inputmode="numeric" value="' + esc(d.year) + '" placeholder="—" autocomplete="off"></div></div>' +
       '<div class="seg" role="group" aria-label="Estado">' + STATES.map(function (s) {
@@ -2120,22 +2132,8 @@ html:not(.desk) .catact { margin-top: 6px; }
       case 'theme': toggleTheme(); break;
       case 'covers': autoCovers(); break;
       case 'lib': libSwitch(el.dataset.v); break;
-      case 'lib-new': {
-        if (libNeed()) break;
-        var nn = (window.prompt('Nombre de la nueva biblioteca (por ejemplo, Oxford):') || '').trim();
-        if (!nn) break;
-        if (state.libs.some(function (x) { return x.toLowerCase() === nn.toLowerCase(); })) { toast('Ya existe esa biblioteca.'); break; }
-        state.libs.push(nn); libSwitch(nn); break;
-      }
-      case 'lib-ren': {
-        var rn = (window.prompt('Nuevo nombre para «' + state.lib + '»:', state.lib) || '').trim();
-        if (!rn || rn === state.lib) break;
-        if (state.libs.some(function (x) { return x.toLowerCase() === rn.toLowerCase(); })) { toast('Ya existe esa biblioteca.'); break; }
-        if (libNeed()) break;
-        var oldn = state.lib, first = state.libs[0] === oldn;
-        state.books.forEach(function (b) { if (libOf(b) === oldn) { b.lib = rn; persist(b); } });
-        state.libs[state.libs.indexOf(oldn)] = rn; state.lib = rn; saveSettings(); render(); break;
-      }
+      case 'lib-new': if (libNeed()) break; closeTMenu(); dlgOpen({ kind: 'lib-new' }); break;
+      case 'lib-ren': closeTMenu(); dlgOpen({ kind: 'lib-ren', lib: state.lib, value: state.lib }); break;
       case 'lib-pull': {
         if (libNeed()) break;
         var from = el.dataset.v, k = libCount(from);
@@ -2194,6 +2192,11 @@ html:not(.desk) .catact { margin-top: 6px; }
         }
         return;
       }
+      if (e.target.id === 'f-lib' && e.target.value === '__new' && state.draft) {
+        var prev = state.draft.libPrev || state.lib; state.draft.lib = prev; e.target.value = prev;
+        dlgOpen({ kind: 'lib-new', forDraft: true }); return;
+      }
+      if (e.target.id === 'f-lib' && state.draft) state.draft.libPrev = e.target.value;
       if (e.target.id === 'cover-file' && e.target.files[0] && state.draft) {
         cropCover(e.target.files[0], function (url) { if (state.draft) { state.draft.cover = url; renderSheet(); } });
         e.target.value = '';
