@@ -1481,7 +1481,36 @@ html:not(.desk) .catact { margin-top: 6px; }
   var PUBBIG = ['anagrama', 'alianza', 'tusquets', 'acantilado', 'debolsillo', 'random house', 'penguin', 'planeta', 'alfaguara', 'destino', 'seix barral', 'herder', 'salamandra', 'siruela', 'cátedra', 'austral', 'espasa', 'taurus', 'paidós', 'debate', 'ariel', 'gredos', 'nórdica', 'minotauro', 'edhasa', 'booket', 'lumen', 'plaza', 'rialp', 'trotta', 'deusto', 'encuentro'];
   function coverNorm(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9 ]/g, ' '); }
   function coverToks(s) { return coverNorm(s).split(/\s+/).filter(function (w) { return w.length > 2; }); }
+  /* Open Library: sin cuota diaria; prioriza ediciones en español y la editorial probable */
+  async function findCoverOL(b) {
+    var sur = (b.author || '').split(',')[0].trim();
+    var tit = String(b.title || '').replace(/\([^)]*\)/g, ' ').split('/')[0].trim();
+    var base = 'https://openlibrary.org/search.json?limit=8&fields=key,title,author_name,cover_i,editions,editions.key,editions.title,editions.publisher,editions.cover_i,editions.language&q=' + encodeURIComponent(tit + (sur ? ' ' + sur : ''));
+    var r = await fetch(base + encodeURIComponent(' language:spa'));
+    if (!r.ok) return '';
+    var j = await r.json();
+    if (!(j.docs || []).length) { r = await fetch(base); if (!r.ok) return ''; j = await r.json(); }
+    var tt = coverToks(tit), best = 0, bs = -1, sn = coverNorm(sur).trim();
+    var al = (b.author || '').toLowerCase(), pk = '';
+    Object.keys(PUBPREF).forEach(function (k) { if (!pk && al.indexOf(k) > -1) pk = PUBPREF[k]; });
+    (j.docs || []).forEach(function (d) {
+      if (sn && !(d.author_name || []).some(function (a) { return coverNorm(a).indexOf(sn) > -1; })) return;
+      var e = (d.editions && d.editions.docs && d.editions.docs[0]) || {};
+      var c = e.cover_i || d.cover_i; if (!c) return;
+      var have = coverToks((e.title || '') + ' ' + d.title), hit = tt.filter(function (w) { return have.indexOf(w) > -1; }).length / Math.max(1, tt.length);
+      if (hit < 0.6) return;
+      var pub = (e.publisher || []).join(' ').toLowerCase(), es = (e.language || []).indexOf('spa') > -1;
+      var sc = hit + (e.cover_i ? 1 : 0) + (es ? 1.5 : 0) + (pk && pub.indexOf(pk) > -1 ? 3 : 0) + (PUBBIG.some(function (k) { return pub.indexOf(k) > -1; }) ? 1 : 0);
+      if (sc > bs) { bs = sc; best = c; }
+    });
+    return best ? 'https://covers.openlibrary.org/b/id/' + best + '-M.jpg' : '';
+  }
   async function findCover(b) {
+    var u = ''; try { u = await findCoverOL(b); } catch (e) {}
+    if (u) return u;
+    try { return await findCoverGB(b); } catch (e) { return ''; }
+  }
+  async function findCoverGB(b) {
     var sur = (b.author || '').split(',')[0].trim();
     var q = 'intitle:' + b.title + (sur ? ' inauthor:' + sur : '');
     var r = await fetch('https://www.googleapis.com/books/v1/volumes?maxResults=20&printType=books&langRestrict=es&q=' + encodeURIComponent(q));
