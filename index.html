@@ -1243,10 +1243,13 @@ html:not(.desk) .catact { margin-top: 6px; }
     });
     return groups.map(function (g) { return '<div class="lt">' + g.k + '</div>' + rows(g.items, { dim: true, grid: true }); }).join('');
   }
+  /* «Todo»: como mirar la estantería de un vistazo, por categorías y subcategorías en su orden */
   function allBody(list) {
     if (!list.length) return '<ul class="list"><li class="empty">Ningún libro coincide.</li></ul>';
-    return groupBy(list, 'cat').map(function (g) {
-      var subs = groupBy(g.items, 'sub');
+    var co = catNames(), ix = function (a, k) { var i = a.indexOf(k); return i < 0 ? 999 : i; };
+    return groupBy(list, 'cat').sort(function (x, y) { return (x.k ? ix(co, x.k) : 1000) - (y.k ? ix(co, y.k) : 1000); }).map(function (g) {
+      var so = [''].concat(subsOf(g.k));
+      var subs = groupBy(g.items, 'sub').sort(function (x, y) { return ix(so, x.k) - ix(so, y.k); });
       var inner = (subs.length === 1 && !subs[0].k) ? rows(g.items, { dim: true, grid: true }) : subs.map(function (sg) {
         return (sg.k ? '<div class="ssh">' + esc(sg.k) + '</div>' : '') + rows(sg.items, { dim: true, grid: true });
       }).join('');
@@ -1374,7 +1377,7 @@ html:not(.desk) .catact { margin-top: 6px; }
 
     var body;
     if (showIndex) body = indexHTML();
-    else if (inCat && !state.q) body = letterBody(list);
+    else if (inCat && !state.q && state.cat !== ALL) body = letterBody(list);
     else if (inCat && (state.cat === ALL || (!desk && state.q))) body = allBody(list);
     else if (inCat) body = catBody(list);
     else if (state.tab === 'autores') body = autoresHTML();
