@@ -10,7 +10,8 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400;1,500&display=swap">
+<!-- La fuente no bloquea: si Google Fonts tarda o no responde, la app se pinta igual con Georgia y cambia a Garamond al llegar -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400;1,500&display=swap" media="print" onload="this.media='all'">
 <style>
 /* Layout: una sola columna de papel, filetes de 1px, azul como voz principal y rojo solo en detalles */
 :root {
